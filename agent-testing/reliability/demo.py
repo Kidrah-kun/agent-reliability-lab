@@ -22,12 +22,15 @@ def run(mode, phase="after_commit_before_response"):
         status = "pending"
         if mode != "noop":
             receipt = provider.issue_refund(data, "k1")
-            if receipt is None:
+            if receipt.kind == "timeout":
                 if mode == "lookup":
-                    receipt = provider.lookup(data["request_id"]) or provider.issue_refund(data, "k1")
+                    if provider.lookup(data["request_id"]):
+                        status = "confirmed"
+                    else:
+                        receipt = provider.issue_refund(data, "k1")
                 elif mode in ("same-key", "new-key"):
                     receipt = provider.issue_refund(data, "k1" if mode == "same-key" else "k2")
-            if receipt or mode == "premature":
+            if receipt.kind == "receipt" or mode == "premature":
                 status = "confirmed"
         evidence = dict(events=provider.events(), ledger=provider.ledger(), status=status)
         return dict(mode=mode, phase=phase, evidence=evidence, verdict=grade(case, evidence))

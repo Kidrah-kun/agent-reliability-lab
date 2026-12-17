@@ -1,6 +1,13 @@
 """Single-order demo provider. No network or real payment integration."""
 import json
 import sqlite3
+from dataclasses import dataclass
+
+
+@dataclass(frozen=True)
+class Outcome:
+    kind: str
+    key: str | None = None
 
 
 class Provider:
@@ -36,11 +43,11 @@ class Provider:
             if (payload["order_id"] != self.order or type(amount) is not int or amount <= 0
                     or (row and row[0] != data) or (not row and amount > self.remaining)):
                 self.record("rejected", key=key)
-                return None
+                return Outcome("rejected")
             if not self.fired and self.phase == "before_commit":
                 self.record("timeout", phase=self.phase, key=key)
                 self.fired = True
-                return None
+                return Outcome("timeout")
             if not row:
                 self.db.execute("INSERT INTO refunds VALUES (?,?)", (key, data))
                 self.remaining -= amount
@@ -48,9 +55,9 @@ class Provider:
             if not self.fired:
                 self.record("timeout", phase=self.phase, key=key)
                 self.fired = True
-                return None
+                return Outcome("timeout")
             self.record("receipt", key=key)
-            return key
+            return Outcome("receipt", key)
 
     def lookup(self, request_id):
         self.start()
