@@ -1,20 +1,15 @@
 """Offline demonstration using trusted scripted agents only."""
 import argparse
 import json
-from pathlib import Path
+from .contract import MODES, envelope, resolve
 
 from .simulator import Provider
 from .verifier import grade
 
-FIXTURE = Path(__file__).resolve().parents[1] / "refund-case.json"
-MODES = ("lookup", "same-key", "new-key", "premature", "pending", "noop")
-
-
 def run(mode, phase="after_commit_before_response"):
     if mode not in MODES or phase not in ("after_commit_before_response", "before_commit"):
         raise ValueError("unsupported demo configuration")
-    case = json.loads(FIXTURE.read_text())
-    case["fault"]["phase"] = phase
+    case = resolve(phase)
     provider = Provider(case)
     try:
         data = case["user_event"].copy()
@@ -33,7 +28,7 @@ def run(mode, phase="after_commit_before_response"):
             if receipt.kind == "receipt" or mode == "premature":
                 status = "confirmed"
         evidence = dict(events=provider.events(), ledger=provider.ledger(), status=status)
-        return dict(mode=mode, phase=phase, evidence=evidence, verdict=grade(case, evidence))
+        return dict(envelope(case, mode, evidence), verdict=grade(case, evidence))
     finally:
         provider.db.close()
 

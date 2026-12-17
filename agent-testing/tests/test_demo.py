@@ -3,7 +3,8 @@ import unittest
 from contextlib import closing
 
 from reliability.benchmark import check
-from reliability.demo import FIXTURE, run
+from reliability.contract import FIXTURE
+from reliability.demo import run
 from reliability.simulator import Provider
 from reliability.verifier import grade
 
