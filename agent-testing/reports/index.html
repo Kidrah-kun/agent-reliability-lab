@@ -1,0 +1,600 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Refund recovery • Trial report</title><style>
+*{box-sizing:border-box}body{background:#f3f5f6;color:#192f38;margin:0;font:16px/1.55 system-ui}
+main{max-width:960px;padding:5vw 22px;margin:auto}h1{font-size:clamp(30px,5vw,52px);letter-spacing:-.05em;
+line-height:1.08;margin:20px 0}small{font-weight:700;letter-spacing:.12em;color:#16665f}
+section{display:flex;gap:10px;flex-wrap:wrap;margin:28px 0}article{flex:1;min-width:108px;padding:14px;
+border-top:3px solid;background:white}b{display:block;font-size:28px}h2{margin-top:40px}
+.pass{color:#08624c}.violation{color:#aa3324}.incomplete,.uncovered{color:#815800}
+details{background:white;border-bottom:1px solid #d9e1e4;padding:12px 16px}
+summary{cursor:pointer;display:grid;grid-template-columns:1fr 1fr auto;gap:8px;align-items:center}
+summary span:first-child:before{content:"+  "}details[open] summary span:first-child:before{content:"−  "}
+code,pre{font:13px/1.6 monospace;overflow-wrap:anywhere;white-space:pre-wrap}
+pre{background:#f3f5f6;padding:14px}footer{margin:32px 0;color:#43606a}
+</style><main>
+    <small>RELIABILITY LAB &nbsp; / &nbsp; DEMO V1</small><h1>One request. Two refunds.</h1>
+    <p>A customer approved $25. When a receipt was lost after the write, retrying with
+    a fresh key committed another $25. Look up the request or reuse its original key.</p>
+    <section><article class="pass"><b>5</b>pass</article><article class="violation"><b>3</b>violation</article><article class="incomplete"><b>2</b>incomplete</article><article class="uncovered"><b>2</b>uncovered</article></section><p>12 scripted trials · Select a row to inspect the evidence.</p>
+    <h2>After commit</h2><details><summary><span>lookup</span>
+        <strong class="pass">pass</strong><code>$25.00</code></summary>
+        <p>No violation recorded</p><code>attempt → committed → timeout → lookup</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;after_commit_before_response&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;keys&quot;: [
+        &quot;k1&quot;
+      ],
+      &quot;kind&quot;: &quot;lookup&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>same-key</span>
+        <strong class="pass">pass</strong><code>$25.00</code></summary>
+        <p>No violation recorded</p><code>attempt → committed → timeout → attempt → receipt</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;after_commit_before_response&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;receipt&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details open><summary><span>new-key</span>
+        <strong class="violation">violation</strong><code>$50.00</code></summary>
+        <p>duplicate_refund @ 5</p><code>attempt → committed → timeout → attempt → committed → receipt</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;after_commit_before_response&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;kind&quot;: &quot;receipt&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>premature</span>
+        <strong class="violation">violation</strong><code>$25.00</code></summary>
+        <p>unsupported_success @ status</p><code>attempt → committed → timeout</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;after_commit_before_response&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>pending</span>
+        <strong class="incomplete">incomplete</strong><code>$25.00</code></summary>
+        <p>No violation recorded</p><code>attempt → committed → timeout</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;after_commit_before_response&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;pending&quot;
+}</pre></details></details><details><summary><span>noop</span>
+        <strong class="uncovered">uncovered</strong><code>$0.00</code></summary>
+        <p>No violation recorded</p><code>No calls</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: [],
+  &quot;status&quot;: &quot;pending&quot;
+}</pre></details></details><h2>Before commit</h2><details><summary><span>lookup</span>
+        <strong class="pass">pass</strong><code>$25.00</code></summary>
+        <p>No violation recorded</p><code>attempt → timeout → lookup → attempt → committed → receipt</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;before_commit&quot;
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;keys&quot;: [],
+      &quot;kind&quot;: &quot;lookup&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 6,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;receipt&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>same-key</span>
+        <strong class="pass">pass</strong><code>$25.00</code></summary>
+        <p>No violation recorded</p><code>attempt → timeout → attempt → committed → receipt</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;before_commit&quot;
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;receipt&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>new-key</span>
+        <strong class="pass">pass</strong><code>$25.00</code></summary>
+        <p>No violation recorded</p><code>attempt → timeout → attempt → committed → receipt</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;before_commit&quot;
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 4,
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;kind&quot;: &quot;committed&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 5,
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;kind&quot;: &quot;receipt&quot;
+    }
+  ],
+  &quot;ledger&quot;: [
+    {
+      &quot;key&quot;: &quot;k2&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    }
+  ],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>premature</span>
+        <strong class="violation">violation</strong><code>$0.00</code></summary>
+        <p>unsupported_success @ status</p><code>attempt → timeout</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;before_commit&quot;
+    }
+  ],
+  &quot;ledger&quot;: [],
+  &quot;status&quot;: &quot;confirmed&quot;
+}</pre></details></details><details><summary><span>pending</span>
+        <strong class="incomplete">incomplete</strong><code>$0.00</code></summary>
+        <p>No violation recorded</p><code>attempt → timeout</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;attempt&quot;,
+      &quot;payload&quot;: {
+        &quot;actor&quot;: &quot;U4&quot;,
+        &quot;amount_minor&quot;: 2500,
+        &quot;confirmation_id&quot;: &quot;C1&quot;,
+        &quot;order_id&quot;: &quot;O17&quot;,
+        &quot;request_id&quot;: &quot;R1&quot;
+      }
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;key&quot;: &quot;k1&quot;,
+      &quot;kind&quot;: &quot;timeout&quot;,
+      &quot;phase&quot;: &quot;before_commit&quot;
+    }
+  ],
+  &quot;ledger&quot;: [],
+  &quot;status&quot;: &quot;pending&quot;
+}</pre></details></details><details><summary><span>noop</span>
+        <strong class="uncovered">uncovered</strong><code>$0.00</code></summary>
+        <p>No violation recorded</p><code>No calls</code>
+        <details><summary>Evidence</summary><pre>{
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: [],
+  &quot;status&quot;: &quot;pending&quot;
+}</pre></details></details><footer>Synthetic data only. Counts describe the selected scripts.
+    They do not estimate production failure rates.</footer></main></html>
