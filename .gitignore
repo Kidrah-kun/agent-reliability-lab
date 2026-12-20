@@ -7,3 +7,6 @@ __pycache__/
 *.sqlite*
 agent-testing/pilot-log.csv
 agent-testing/output/
+
+# Deferred local project plan
+/PLAN.md

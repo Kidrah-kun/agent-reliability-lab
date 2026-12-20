@@ -54,4 +54,4 @@ For market sizing, count reachable teams that actually meet the technical and wo
 
 ## Evidence log
 
-Use [pilot-log.csv](pilot-log.csv), one row per team per check-in. Keep identities and commercial details private. Use synthetic descriptions only. A recurring scheduled job alone does not count as adoption. Ask who read the report and what they decided.
+Copy [the template](pilot-log-template.csv) to pilot-log.csv and use it, one row per team per check-in. Keep identities and commercial details private. Use synthetic descriptions only. A recurring scheduled job alone does not count as adoption. Ask who read the report and what they decided.
