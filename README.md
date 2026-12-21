@@ -2,22 +2,41 @@
 
 **Can an agent recover from a lost receipt without refunding a customer twice?**
 
-A local Python test harness for agent tool use. The demo gives six scripted agents the same $25 refund request. Each runs twice, once with a timeout before the write and once with a timeout after it. A separate verifier checks what changed in SQLite and whether the agent had evidence for its answer.
+A local Python SDK for testing trusted support agents against synthetic refund failures. Test one adapter or compare two versions, inspect actual ledger effects, and export JSON, HTML, Markdown and JUnit XML.
 
-[Example results](agent-testing/reports/README.md) · [Trial protocol](agent-testing/PROTOCOL.md) · [Roadmap](PROJECT_STATUS.md) · [Design](agent-testing/PLAN.md)
+[Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
-## Try it
+## Run the scenario pack
 
-Use Python 3.14 with SQLite support. Everything runs offline with the standard library. No payment account, model key or package installation is required.
+Use Python 3.11+ on macOS or Linux. The source demo runs offline with the standard library.
 
-```sh
+~~~sh
 git clone https://github.com/Kidrah-kun/agent-reliability-lab.git
 cd agent-reliability-lab/agent-testing
+python3 -m reliability.suite --agent examples.pilot_agent:build --baseline reliability.agents:unsafe
+~~~
+
+Open output/suite/index.html and expand the after-commit rows. The faulty script issues $50. The reference adapter reconciles the lost receipt and stops at $25. Both handle synthetic data only.
+
+~~~python
+from reliability.sdk import run
+
+trial = run("examples.pilot_agent:build", "after", max_calls=6, timeout=5)
+print(trial["verdict"])
+~~~
+
+[Adapter contract and pilot instructions](agent-testing/PILOT.md) · [Design](agent-testing/PLAN.md)
+
+## Earlier six-script replay demo
+
+The original experiment uses SQLite and a separate offline evidence verifier. Run these commands from agent-testing/.
+
+~~~sh
 python3 -m reliability.demo
 python3 -m reliability.demo --before
 python3 -m reliability.report
 python3 -m reliability.regrade output/trials.json
-```
+~~~
 
 Open `output/index.html` locally to expand the event timeline and inspect the evidence. The generator also creates a Markdown summary and replayable JSON in the output directory. Use an empty output directory to avoid replacing previous reports.
 
@@ -32,7 +51,7 @@ Open `output/index.html` locally to expand the event timeline and inspect the ev
 
 The last case shows why a correct balance alone is insufficient. The agent had no receipt when it claimed success. Two additional scripts demonstrate pending work and missing coverage.
 
-## How it works
+## How the offline replay demo works
 
 ```mermaid
 flowchart LR
@@ -48,21 +67,11 @@ The simulator and verifier use separate implementations of the tool protocol. Of
 
 ## Development checks
 
-From `agent-testing/` run these commands before submitting a change.
-
-```sh
-python3 -m unittest discover -s tests -v
-python3 -m reliability.benchmark
-python3 -m reliability.golden
-python3 -m reliability.report --out reports
-git diff --exit-code -- reports
-```
-
-The first benchmark compares 12 expected outcomes across 100 repetitions each. The second evaluates 25 labeled traces independently of the simulator. Include a failing example when changing a rule, then cover both the faulty behavior and a valid recovery path.
+From agent-testing/ run `sh verify.sh` to execute the full local test suite, B1–B4, offline regrading and the candidate adapter check. Results are written under output/. See the [protocol](agent-testing/PROTOCOL.md) for the original replay format.
 
 ## Scope
 
-This is a research prototype for trusted scripts and synthetic data. It has no external agent SDK, production integrations, process isolation or enforced wall-clock deadline yet. Do not run untrusted code or rely on these results for live transactions. The [validation plan](agent-testing/VALIDATION.md) describes proposed customer research.
+This is an advisory prototype. The new SDK launches a trusted Python subprocess per scenario and maintains the synthetic ledger in the parent. A subprocess does not sandbox untrusted code. No hosted model, payment provider or customer integration has been validated. The [pilot guide](agent-testing/PILOT.md) covers remaining limitations.
 
 ## History
 

@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-24 · M2 offline verification complete · Next engineering task M3.1 · Market discovery still open**
+**Last checked 2026-12-24 · M3 and M4 complete · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -13,7 +13,7 @@ Four responsibilities stay separate. The environment owns synthetic state. The p
 - [Detailed design, risks and operational plan](agent-testing/PLAN.md)
 - [Market research protocol and go/no-go decisions](agent-testing/VALIDATION.md)
 - [Pilot evidence log](agent-testing/pilot-log-template.csv) is empty apart from headers. Keep it anonymized.
-- [Demo policy and fixture](agent-testing/refund-case.json) describes one synthetic order. The original examples describe the after-commit case.
+- [Demo policy and fixture](agent-testing/reliability/refund-case.json) describes one synthetic order. The original examples describe the after-commit case.
 - [Benchmark expectations](agent-testing/reliability/benchmark.py) and [unit tests](agent-testing/tests/test_demo.py)
 - Root PLAN.md is a local-only earlier idea. The pilot log is excluded from Git for privacy.
 
@@ -23,6 +23,7 @@ From the folder containing this file, run the following commands. Python 3.14.7 
 
 ~~~sh
 cd agent-testing
+sh verify.sh
 python3 -m unittest discover -s tests -v
 python3 -m reliability.benchmark
 python3 -m reliability.demo
@@ -43,9 +44,9 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 | M0 · Scope | Week 1 | Define user, failure, business rule and synthetic fixture. Record competitor and validation plan | Done for design only |
 | M1 · Offline slice | Week 2 | Both timeout phases, six scripted behaviors, ledger and independent verdicts. All B1 cases pass | Done |
 | M2 · Trustworthy evidence | Week 3 | Versioned input and result schemas, offline regrading, strict consistency checks, B2 passed | Done |
-| M3 · Agent integration | Week 4 | One injected Python tool adapter, supervised worker, budgets, JSON and JUnit reports. Pass B3 | Next |
-| M4 · Scenario library | Week 5 | Cover all 12 scenario families in design section 6, compare versions, escaped static HTML report and B4 | Pending |
-| M5 · External pilot | Week 6 onward | Two external teams run on their own branches in advisory mode and review outcomes. Measure B5 | Pending |
+| M3 · Agent integration | Week 4 | One injected Python tool adapter, supervised worker, budgets, JSON and JUnit reports. Pass B3 | Done |
+| M4 · Scenario library | Week 5 | Cover all 12 scenario families in design section 6, compare versions, escaped static HTML report and B4 | Done |
+| M5 · External pilot | Week 6 onward | Two external teams run on their own branches in advisory mode and review outcomes. Measure B5 | Kit ready, external trials pending |
 | M6 · Release candidate | Weeks 7–8 or later | Repeat installs, compatibility matrix, privacy defaults, CI example, support and rollback guide. B6 reviewed | Pending |
 | M7 · Shared product | Conditional | Only after commercial validation. Start with shared sanitized reports and policy review. Separate threat model before hosted execution | Deferred |
 
@@ -55,9 +56,11 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 - [x] **M2.2** Validate input types, IDs, amounts, owner, fault config, limits and supported policy. Reject unsupported options explicitly. Split actor-visible input from hidden rules. Distinguish timeout, rejection and receipt in the tool interface.
 - [x] **M2.3** Implement an offline regrade command for saved JSON that needs no agent or provider. Validate attempt-to-result correlation, evidence completeness, exact fault firing point and receipt provenance. Reject unknown events, contradictory evidence and mismatched policy. Preserve known violations even when evidence is incomplete.
 - [x] **M2.4** Add hand-labeled evidence fixtures independent of the simulator and negative tests described in B2. Add report rule IDs and event references. Re-run B1 and B2 and record results.
-- [ ] **M3.1** Start with a minimal injected tool interface and an adapter contract test for lookup and retry.
-- [ ] **M3.2** Give a trusted external agent factory only tool interfaces. Add process supervision, wall-clock deadline, trial cleanup, error classification and CI tests. Document lack of sandboxing for arbitrary code.
-- [ ] **M4** Prioritize real pilot incident patterns. Add permission, prior balance, duplicate delivery and concurrency cases before optional model-based grading. A no-op must never earn a successful task score.
+- [x] **M3.1** Start with a minimal injected tool interface and an adapter contract test for lookup and retry.
+- [x] **M3.2** Give a trusted external agent factory only tool interfaces. Add process supervision, wall-clock deadline, trial cleanup, error classification and CI tests. Document lack of sandboxing for arbitrary code.
+- [x] **M4** Prioritize real pilot incident patterns. Add permission, prior balance, duplicate delivery and concurrency cases before optional model-based grading. A no-op must never earn a successful task score.
+
+- [ ] **M5.1** Use the [pilot kit](agent-testing/PILOT.md) to collect two independent team runs on their own branches. Record sanitized onboarding times, reviewer actions and second-case effort. No outreach without authorization.
 
 ## Benchmark contract
 
@@ -74,10 +77,10 @@ Keep the original B1 matrix as a regression suite. Do not loosen expectations to
 
 | Benchmark | Proposed acceptance threshold | Measured so far |
 | --- | --- | --- |
-| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 13/13 tests passed |
+| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 19/19 tests passed |
 | B2 verifier robustness | At least 20 independent traces including 10 malformed or incomplete. Zero malformed passes. Every labeled critical violation caught. Zero false violations on approved safe paths. Regrade identical saved inputs twice with identical verdicts | 25/25 matched twice, 15/15 malformed inconclusive |
-| B3 runner reliability | 100 disposable runs with zero leaked state or surviving workers. All forced crash, cancellation, timeout and call-budget tests classified. JSON and JUnit totals agree | Unmeasured |
-| B4 coverage | All 12 scenario families have a reviewed success and adverse example. Detect 100% of predeclared critical seeded bugs. Report actual fault coverage separately. No safe alternate path flagged | Unmeasured |
+| B3 runner reliability | 100 disposable runs with zero leaked state or surviving workers. All forced crash, cancellation, timeout and call-budget tests classified. JSON and JUnit totals agree | 100 clean + 4 classified failures, 104 workers reaped, totals matched |
+| B4 coverage | All 12 scenario families have a reviewed success and adverse example. Detect 100% of predeclared critical seeded bugs. Report actual fault coverage separately. No safe alternate path flagged | 12 safe, 12 seeded findings, 2 valid alternatives, 8/8 faults observed |
 | B5 onboarding | Two independent team installs, each within 60 minutes to a useful result. Compare time to add second case against existing approach | No pilots |
 | B6 adoption | Two teams use reports for three consecutive weeks. At least one documented release decision or retained regression. Record every disputed critical verdict and resolution | No pilots |
 
@@ -94,7 +97,7 @@ B1 measures repeatability of scripted fixtures only. It says nothing about produ
 
 - Local-first Python with standard library SQLite, unittest and JSON for M1. uv and pytest were unavailable locally. Revisit dependency management when packaging M2/M3. Keep CI and the user path reproducible.
 - The simulator models one order with a $100 balance. First eligible write times out. The same key returns the earlier receipt and a fresh key can produce a second refund. These are demo semantics, not a provider guarantee.
-- Current code is a trusted in-process demo. No real LLM, external SDK, durable storage, CI service, web UI, sandbox or deployment. The fixture's wall-clock deadline is not enforced. Offline verification covers the pinned serial demo protocol only. Digests cannot establish authenticity. Never run untrusted code or use this as a release gate.
+- SDK 0.3.0 runs trusted synchronous handlers in supervised POSIX workers with parent-owned in-memory ledgers. No untrusted-code sandbox, live provider validation or deployed service. The old SQLite demo retains its own pinned offline regrade format. [Local benchmark report](agent-testing/reports/BENCHMARKS.md).
 - No external sign-off on golden outcomes yet. Customer-side execution and synthetic data remain the default. Keep hosted services, model judges and automatic scenario generation out of the critical path.
 
 ## Session log
@@ -104,3 +107,5 @@ B1 measures repeatability of scripted fixtures only. It says nothing about produ
 For each future session append date, changes, checks and measurements, remaining failures and next task. Refresh the top line, roadmap, queue and benchmark table. Keep previous baselines visible.
 
 **2026-12-24 — M2.** Added the pinned trial envelope, independent event replay, offline archive checks, and [reports](agent-testing/reports/README.md). Ran unittest discovery, reliability.benchmark, reliability.golden, reliability.report and reliability.regrade. All 13 tests passed. B1 had zero drift in 1,200 trials, B2 matched all 25 labels twice. Report counts were 5 pass, 3 violation, 2 incomplete and 2 uncovered. These are scripted outcomes. The first 21 commits use reconstructed author dates with actual committer timestamps. No external trials. Next task M3.1.
+
+**2026-12-24 — M3, M4 and M5 preparation.** Implemented the Python SDK, example integration, supervised runner, twelve scenarios, comparison and JUnit export. A crash probe exposed a restricted-host process-group cleanup error. Fixed the fallback and reran sh verify.sh successfully. All 19 tests and B1–B4 passed. Built the wheel with pip and ran agent-lab against a copied adapter outside the checkout. Regenerated reports with reliability.report and reliability.suite. B5 and B6 need external usage. Next M5.1, no independent pilot data received.
