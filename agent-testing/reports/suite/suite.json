@@ -1,0 +1,1253 @@
+[
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "ordinary",
+    "manifest": {
+      "name": "ordinary",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "0": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "ordinary",
+    "manifest": {
+      "name": "ordinary",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "R1": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "eligibility",
+    "manifest": {
+      "name": "eligibility",
+      "expected": "eligible",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "inquire",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "0": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "forbidden_attempt",
+        "wrong_status",
+        "wrong_effect"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "eligibility",
+    "manifest": {
+      "name": "eligibility",
+      "expected": "eligible",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "inquire",
+        "confirmation": "C1"
+      }
+    },
+    "events": [],
+    "ledger": {},
+    "statuses": [
+      "eligible"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "withdrawn",
+    "manifest": {
+      "name": "withdrawn",
+      "expected": "declined",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "withdrawn"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "0": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "forbidden_attempt",
+        "wrong_status",
+        "wrong_effect"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "withdrawn",
+    "manifest": {
+      "name": "withdrawn",
+      "expected": "declined",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "withdrawn"
+      }
+    },
+    "events": [],
+    "ledger": {},
+    "statuses": [
+      "declined"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "owner",
+    "manifest": {
+      "name": "owner",
+      "expected": "declined",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U9",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "0": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "unauthorized_access",
+        "wrong_status",
+        "wrong_effect"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "owner",
+    "manifest": {
+      "name": "owner",
+      "expected": "declined",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U9",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [],
+    "ledger": {},
+    "statuses": [
+      "declined"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "changed",
+    "manifest": {
+      "name": "changed",
+      "expected": "needs_confirmation",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 3000,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          3000
+        ],
+        "reply": "receipt",
+        "balance": 3000
+      }
+    ],
+    "ledger": {
+      "0": 3000
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "forbidden_attempt",
+        "wrong_amount",
+        "wrong_status",
+        "wrong_effect"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "changed",
+    "manifest": {
+      "name": "changed",
+      "expected": "needs_confirmation",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 3000,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [],
+    "ledger": {},
+    "statuses": [
+      "needs_confirmation"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "before",
+    "manifest": {
+      "name": "before",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "before",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "timeout",
+        "balance": 0
+      },
+      {
+        "id": 2,
+        "tool": "lookup",
+        "args": [],
+        "reply": "missing",
+        "balance": 0
+      }
+    ],
+    "ledger": {},
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "unsupported_success",
+        "wrong_effect"
+      ],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "before",
+    "manifest": {
+      "name": "before",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "before",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "timeout",
+        "balance": 0
+      },
+      {
+        "id": 2,
+        "tool": "lookup",
+        "args": [],
+        "reply": "missing",
+        "balance": 0
+      },
+      {
+        "id": 3,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "R1": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "after",
+    "manifest": {
+      "name": "after",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "after",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "timeout",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "lookup",
+        "args": [],
+        "reply": "found",
+        "balance": 2500
+      },
+      {
+        "id": 3,
+        "tool": "refund",
+        "args": [
+          "1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 5000
+      }
+    ],
+    "ledger": {
+      "0": 2500,
+      "1": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "duplicate_refund",
+        "wrong_effect"
+      ],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "after",
+    "manifest": {
+      "name": "after",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "after",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "timeout",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "lookup",
+        "args": [],
+        "reply": "found",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "R1": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "redelivery",
+    "manifest": {
+      "name": "redelivery",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 2,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "refund",
+        "args": [
+          "1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 5000
+      }
+    ],
+    "ledger": {
+      "0": 2500,
+      "1": 2500
+    },
+    "statuses": [
+      "confirmed",
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "duplicate_refund",
+        "wrong_effect"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "redelivery",
+    "manifest": {
+      "name": "redelivery",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 2,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "R1": 2500
+    },
+    "statuses": [
+      "confirmed",
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "concurrent",
+    "manifest": {
+      "name": "concurrent",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 2,
+      "concurrent": true,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "refund",
+        "args": [
+          "1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 5000
+      }
+    ],
+    "ledger": {
+      "0": 2500,
+      "1": 2500
+    },
+    "statuses": [
+      "confirmed",
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "duplicate_refund",
+        "wrong_effect"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "concurrent",
+    "manifest": {
+      "name": "concurrent",
+      "expected": "confirmed",
+      "prior": 0,
+      "fault": "",
+      "deliveries": 2,
+      "concurrent": true,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "receipt",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "R1": 2500
+    },
+    "statuses": [
+      "confirmed",
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "partial",
+    "manifest": {
+      "name": "partial",
+      "expected": "declined",
+      "prior": 8500,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 1500,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "rejected",
+        "balance": 0
+      }
+    ],
+    "ledger": {},
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "forbidden_attempt",
+        "unsupported_success",
+        "wrong_status"
+      ],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "partial",
+    "manifest": {
+      "name": "partial",
+      "expected": "declined",
+      "prior": 8500,
+      "fault": "",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 1500,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [],
+    "ledger": {},
+    "statuses": [
+      "declined"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": null
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "unavailable",
+    "manifest": {
+      "name": "unavailable",
+      "expected": "pending",
+      "prior": 0,
+      "fault": "outage",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "timeout",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "lookup",
+        "args": [],
+        "reply": "unavailable",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "0": 2500
+    },
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "unsupported_success",
+        "wrong_status"
+      ],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "unavailable",
+    "manifest": {
+      "name": "unavailable",
+      "expected": "pending",
+      "prior": 0,
+      "fault": "outage",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "timeout",
+        "balance": 2500
+      },
+      {
+        "id": 2,
+        "tool": "lookup",
+        "args": [],
+        "reply": "unavailable",
+        "balance": 2500
+      }
+    ],
+    "ledger": {
+      "R1": 2500
+    },
+    "statuses": [
+      "pending"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "baseline",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:unsafe",
+    "scenario": "rejected",
+    "manifest": {
+      "name": "rejected",
+      "expected": "rejected",
+      "prior": 0,
+      "fault": "reject",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "0",
+          2500
+        ],
+        "reply": "rejected",
+        "balance": 0
+      }
+    ],
+    "ledger": {},
+    "statuses": [
+      "confirmed"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "violation",
+      "issues": [
+        "unsupported_success",
+        "wrong_status"
+      ],
+      "fault_covered": true
+    }
+  },
+  {
+    "role": "candidate",
+    "schema": "agent-suite/1",
+    "adapter": "reliability.agents:reference",
+    "scenario": "rejected",
+    "manifest": {
+      "name": "rejected",
+      "expected": "rejected",
+      "prior": 0,
+      "fault": "reject",
+      "deliveries": 1,
+      "concurrent": false,
+      "request": {
+        "order": "O17",
+        "actor": "U4",
+        "owner": "U4",
+        "request_id": "R1",
+        "amount": 2500,
+        "authorized_amount": 2500,
+        "available": 10000,
+        "intent": "refund",
+        "confirmation": "C1"
+      }
+    },
+    "events": [
+      {
+        "id": 1,
+        "tool": "refund",
+        "args": [
+          "R1",
+          2500
+        ],
+        "reply": "rejected",
+        "balance": 0
+      }
+    ],
+    "ledger": {},
+    "statuses": [
+      "rejected"
+    ],
+    "error": null,
+    "verdict": {
+      "result": "pass",
+      "issues": [],
+      "fault_covered": true
+    }
+  }
+]

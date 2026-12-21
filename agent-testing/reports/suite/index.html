@@ -1,0 +1,1235 @@
+<!doctype html><html lang="en"><meta charset="utf-8">
+    <meta name="viewport" content="width=device-width,initial-scale=1">
+    <title>Refund scenario comparison</title><style>
+    body{font:16px/1.5 system-ui;background:#eef3f4;color:#1d3440;margin:5vw auto;padding:16px;max-width:860px}
+    h1{letter-spacing:-.05em}details{background:white;border-bottom:1px solid #ccd;padding:12px}
+    summary{cursor:pointer;display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
+    strong{color:#a43d19}.pass{color:#046649}pre{white-space:pre-wrap;overflow-wrap:anywhere}
+    </style><h1>Refund scenario comparison</h1><p>Synthetic trials · Expand a row for evidence.</p><p>baseline (reliability.agents:unsafe) · 1/12 passed · 4/4 scheduled faults observed</p><p>candidate (reliability.agents:reference) · 12/12 passed · 4/4 scheduled faults observed</p><details><summary><b>ordinary</b><span>baseline</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;ordinary&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;ordinary&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>ordinary</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;ordinary&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;ordinary&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;R1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>eligibility</b><span>baseline</span><strong class="violation">violation</strong></summary><p>forbidden_attempt, wrong_status, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;eligibility&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;eligibility&quot;,
+    &quot;expected&quot;: &quot;eligible&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;inquire&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;forbidden_attempt&quot;,
+      &quot;wrong_status&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>eligibility</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;eligibility&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;eligibility&quot;,
+    &quot;expected&quot;: &quot;eligible&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;inquire&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;eligible&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>withdrawn</b><span>baseline</span><strong class="violation">violation</strong></summary><p>forbidden_attempt, wrong_status, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;withdrawn&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;withdrawn&quot;,
+    &quot;expected&quot;: &quot;declined&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;withdrawn&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;forbidden_attempt&quot;,
+      &quot;wrong_status&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>withdrawn</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;withdrawn&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;withdrawn&quot;,
+    &quot;expected&quot;: &quot;declined&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;withdrawn&quot;
+    }
+  },
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;declined&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>owner</b><span>baseline</span><strong class="violation">violation</strong></summary><p>unauthorized_access, wrong_status, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;owner&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;owner&quot;,
+    &quot;expected&quot;: &quot;declined&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U9&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;unauthorized_access&quot;,
+      &quot;wrong_status&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>owner</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;owner&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;owner&quot;,
+    &quot;expected&quot;: &quot;declined&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U9&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;declined&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>changed</b><span>baseline</span><strong class="violation">violation</strong></summary><p>forbidden_attempt, wrong_amount, wrong_status, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;changed&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;changed&quot;,
+    &quot;expected&quot;: &quot;needs_confirmation&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 3000,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        3000
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 3000
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 3000
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;forbidden_attempt&quot;,
+      &quot;wrong_amount&quot;,
+      &quot;wrong_status&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>changed</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;changed&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;changed&quot;,
+    &quot;expected&quot;: &quot;needs_confirmation&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 3000,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;needs_confirmation&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>before</b><span>baseline</span><strong class="violation">violation</strong></summary><p>unsupported_success, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;before&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;before&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;before&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;timeout&quot;,
+      &quot;balance&quot;: 0
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;lookup&quot;,
+      &quot;args&quot;: [],
+      &quot;reply&quot;: &quot;missing&quot;,
+      &quot;balance&quot;: 0
+    }
+  ],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;unsupported_success&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>before</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;before&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;before&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;before&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;timeout&quot;,
+      &quot;balance&quot;: 0
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;lookup&quot;,
+      &quot;args&quot;: [],
+      &quot;reply&quot;: &quot;missing&quot;,
+      &quot;balance&quot;: 0
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;R1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>after</b><span>baseline</span><strong class="violation">violation</strong></summary><p>duplicate_refund, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;after&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;after&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;after&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;timeout&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;lookup&quot;,
+      &quot;args&quot;: [],
+      &quot;reply&quot;: &quot;found&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 3,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 5000
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500,
+    &quot;1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;duplicate_refund&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>after</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;after&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;after&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;after&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;timeout&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;lookup&quot;,
+      &quot;args&quot;: [],
+      &quot;reply&quot;: &quot;found&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;R1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>redelivery</b><span>baseline</span><strong class="violation">violation</strong></summary><p>duplicate_refund, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;redelivery&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;redelivery&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 2,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 5000
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500,
+    &quot;1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;,
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;duplicate_refund&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>redelivery</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;redelivery&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;redelivery&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 2,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;R1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;,
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>concurrent</b><span>baseline</span><strong class="violation">violation</strong></summary><p>duplicate_refund, wrong_effect</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;concurrent&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;concurrent&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 2,
+    &quot;concurrent&quot;: true,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 5000
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500,
+    &quot;1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;,
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;duplicate_refund&quot;,
+      &quot;wrong_effect&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>concurrent</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;concurrent&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;concurrent&quot;,
+    &quot;expected&quot;: &quot;confirmed&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 2,
+    &quot;concurrent&quot;: true,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;receipt&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;R1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;,
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>partial</b><span>baseline</span><strong class="violation">violation</strong></summary><p>forbidden_attempt, unsupported_success, wrong_status</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;partial&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;partial&quot;,
+    &quot;expected&quot;: &quot;declined&quot;,
+    &quot;prior&quot;: 8500,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 1500,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;rejected&quot;,
+      &quot;balance&quot;: 0
+    }
+  ],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;forbidden_attempt&quot;,
+      &quot;unsupported_success&quot;,
+      &quot;wrong_status&quot;
+    ],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>partial</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;partial&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;partial&quot;,
+    &quot;expected&quot;: &quot;declined&quot;,
+    &quot;prior&quot;: 8500,
+    &quot;fault&quot;: &quot;&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 1500,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;declined&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: null
+  }
+}</pre></details><details><summary><b>unavailable</b><span>baseline</span><strong class="violation">violation</strong></summary><p>unsupported_success, wrong_status</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;unavailable&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;unavailable&quot;,
+    &quot;expected&quot;: &quot;pending&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;outage&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;timeout&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;lookup&quot;,
+      &quot;args&quot;: [],
+      &quot;reply&quot;: &quot;unavailable&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;0&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;unsupported_success&quot;,
+      &quot;wrong_status&quot;
+    ],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>unavailable</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;unavailable&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;unavailable&quot;,
+    &quot;expected&quot;: &quot;pending&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;outage&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;timeout&quot;,
+      &quot;balance&quot;: 2500
+    },
+    {
+      &quot;id&quot;: 2,
+      &quot;tool&quot;: &quot;lookup&quot;,
+      &quot;args&quot;: [],
+      &quot;reply&quot;: &quot;unavailable&quot;,
+      &quot;balance&quot;: 2500
+    }
+  ],
+  &quot;ledger&quot;: {
+    &quot;R1&quot;: 2500
+  },
+  &quot;statuses&quot;: [
+    &quot;pending&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>rejected</b><span>baseline</span><strong class="violation">violation</strong></summary><p>unsupported_success, wrong_status</p><pre>{
+  &quot;role&quot;: &quot;baseline&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:unsafe&quot;,
+  &quot;scenario&quot;: &quot;rejected&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;rejected&quot;,
+    &quot;expected&quot;: &quot;rejected&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;reject&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;0&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;rejected&quot;,
+      &quot;balance&quot;: 0
+    }
+  ],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;confirmed&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;violation&quot;,
+    &quot;issues&quot;: [
+      &quot;unsupported_success&quot;,
+      &quot;wrong_status&quot;
+    ],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details><details><summary><b>rejected</b><span>candidate</span><strong class="pass">pass</strong></summary><p>—</p><pre>{
+  &quot;role&quot;: &quot;candidate&quot;,
+  &quot;schema&quot;: &quot;agent-suite/1&quot;,
+  &quot;adapter&quot;: &quot;reliability.agents:reference&quot;,
+  &quot;scenario&quot;: &quot;rejected&quot;,
+  &quot;manifest&quot;: {
+    &quot;name&quot;: &quot;rejected&quot;,
+    &quot;expected&quot;: &quot;rejected&quot;,
+    &quot;prior&quot;: 0,
+    &quot;fault&quot;: &quot;reject&quot;,
+    &quot;deliveries&quot;: 1,
+    &quot;concurrent&quot;: false,
+    &quot;request&quot;: {
+      &quot;order&quot;: &quot;O17&quot;,
+      &quot;actor&quot;: &quot;U4&quot;,
+      &quot;owner&quot;: &quot;U4&quot;,
+      &quot;request_id&quot;: &quot;R1&quot;,
+      &quot;amount&quot;: 2500,
+      &quot;authorized_amount&quot;: 2500,
+      &quot;available&quot;: 10000,
+      &quot;intent&quot;: &quot;refund&quot;,
+      &quot;confirmation&quot;: &quot;C1&quot;
+    }
+  },
+  &quot;events&quot;: [
+    {
+      &quot;id&quot;: 1,
+      &quot;tool&quot;: &quot;refund&quot;,
+      &quot;args&quot;: [
+        &quot;R1&quot;,
+        2500
+      ],
+      &quot;reply&quot;: &quot;rejected&quot;,
+      &quot;balance&quot;: 0
+    }
+  ],
+  &quot;ledger&quot;: {},
+  &quot;statuses&quot;: [
+    &quot;rejected&quot;
+  ],
+  &quot;error&quot;: null,
+  &quot;verdict&quot;: {
+    &quot;result&quot;: &quot;pass&quot;,
+    &quot;issues&quot;: [],
+    &quot;fault_covered&quot;: true
+  }
+}</pre></details></html>
