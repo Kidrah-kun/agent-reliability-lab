@@ -4,7 +4,7 @@ A trial answers three questions separately. Did the intended timeout occur? Was 
 
 ## Trusted inputs
 
-The runner loads the synthetic [fixture](refund-case.json). Contract version 1 pins the exact fixture content and supports two timeout phases. The case ID identifies the source template. The resolved fault phase controls execution, including in the before-commit variant. Narrative examples in the template describe the original after-commit case only.
+The runner loads the synthetic [fixture](reliability/refund-case.json). Contract version 1 pins the exact fixture content and supports two timeout phases. The case ID identifies the source template. The resolved fault phase controls execution, including in the before-commit variant. Narrative examples in the template describe the original after-commit case only.
 
 A report is a nonempty JSON array. Each record carries the following fields.
 

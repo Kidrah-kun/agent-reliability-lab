@@ -10,3 +10,6 @@ agent-testing/output/
 
 # Deferred local project plan
 /PLAN.md
+*.egg-info/
+build/
+dist/

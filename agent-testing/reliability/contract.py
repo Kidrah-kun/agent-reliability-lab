@@ -3,7 +3,7 @@ import hashlib
 import json
 from pathlib import Path
 
-FIXTURE = Path(__file__).resolve().parents[1] / "refund-case.json"
+FIXTURE = Path(__file__).resolve().parent / "refund-case.json"
 PHASES = ("after_commit_before_response", "before_commit")
 MODES = ("lookup", "same-key", "new-key", "premature", "pending", "noop")
 SCHEMA = "refund-trial/1"

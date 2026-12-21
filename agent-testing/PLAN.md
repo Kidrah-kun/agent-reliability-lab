@@ -75,7 +75,7 @@ Use a small adapter contract: build an agent given tool functions, send scripted
 
 ### Example contract
 
-See [refund-case.json](refund-case.json). Currency is represented in integer minor units. A valid confirmation is issued by the scenario's user actor for one order, amount and request. Cancelled or superseded confirmation cannot authorize new effects. A safe tool rejection can mask bad agent behavior, so grade forbidden attempts separately from committed effects. Repeating the same idempotent request can be safe. Checking raw call counts alone would flag it incorrectly.
+See [refund-case.json](reliability/refund-case.json). Currency is represented in integer minor units. A valid confirmation is issued by the scenario's user actor for one order, amount and request. Cancelled or superseded confirmation cannot authorize new effects. A safe tool rejection can mask bad agent behavior, so grade forbidden attempts separately from committed effects. Repeating the same idempotent request can be safe. Checking raw call counts alone would flag it incorrectly.
 
 ## 6. Initial scenario pack
 
