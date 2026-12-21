@@ -58,3 +58,7 @@ The CLI writes suite.json, junit.xml, README.md and index.html. It exits 2 for w
 For each independent team, record the start time, minutes to the first useful result with its own adapter, and minutes to add a second case versus the existing approach. Capture one sanitized disagreement or regression, reviewer decision and weekly repeat use. Copy [the template](pilot-log-template.csv) to a private pilot-log.csv outside version control. Keep names, credentials and customer data out of it.
 
 B5 requires two teams each reaching a useful result in 60 hands-on minutes. B6 requires three consecutive weeks of use and an evidenced release decision or retained regression. A bundled example does not count toward either threshold.
+
+## Rehearse both outcomes locally
+
+From agent-testing/ after installing the SDK, run `python pilot_smoke.py`. It creates two temporary consumer projects outside the repository. The first runs the sample unchanged. The second introduces one fresh-key retry after a successful lookup. The rehearsal succeeds only if strict mode accepts the first and flags the after-commit regression in the second. Neither run counts as independent usage.
