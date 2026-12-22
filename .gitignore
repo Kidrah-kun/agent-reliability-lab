@@ -13,3 +13,5 @@ agent-testing/output/
 *.egg-info/
 build/
 dist/
+
+dashboard/node_modules/
