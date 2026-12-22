@@ -1,4 +1,4 @@
-# Pilot guide · SDK 0.3.0
+# Pilot guide · SDK 0.4.0
 
 **Purpose.** Reproduce one support-agent regression in a disposable branch. Start in advisory mode. Use fictional data, fake tools and a trusted adapter only. Do not supply production credentials or point tools at real services.
 

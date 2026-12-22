@@ -6,6 +6,12 @@ A local Python SDK for testing trusted support agents against synthetic refund f
 
 [Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
+## Live LLM comparison
+
+[Measured results](agent-testing/reports/models/README.md) · [Inference and pricing guide](agent-testing/MODELS.md)
+
+We ran two local Qwen models across 12 scenarios with five seeds per case. The 0.5B agent duplicated refunds in 35 of 60 trials. The 1.5B agent never invoked a tool. The report separates pass rates from fault coverage, token usage, latency and cost.
+
 ## Run the scenario pack
 
 Use Python 3.11+ on macOS or Linux. The source demo runs offline with the standard library.

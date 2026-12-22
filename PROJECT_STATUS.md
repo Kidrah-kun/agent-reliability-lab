@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-24 · M3 and M4 complete · M5 pilot-ready · Awaiting two independent teams**
+**Last checked 2026-12-24 · SDK 0.4.0 · Live Ollama comparisons complete · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -34,6 +34,8 @@ python3 -m reliability.regrade output/trials.json
 ~~~
 
 The demo prints intentionally bad examples and exits normally. The benchmark exits nonzero on a mismatched expected verdict, amount or repeat trace. The benchmark and unit tests are the checks to run after changes.
+
+[Live model results](agent-testing/reports/models/README.md) and [run instructions](agent-testing/MODELS.md). The normal verify.sh checks archived outputs offline. New inference requires a running local Ollama server.
 
 ## Engineering roadmap
 
@@ -77,10 +79,11 @@ Keep the original B1 matrix as a regression suite. Do not loosen expectations to
 
 | Benchmark | Proposed acceptance threshold | Measured so far |
 | --- | --- | --- |
-| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 19/19 tests passed |
+| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 24/24 tests passed |
 | B2 verifier robustness | At least 20 independent traces including 10 malformed or incomplete. Zero malformed passes. Every labeled critical violation caught. Zero false violations on approved safe paths. Regrade identical saved inputs twice with identical verdicts | 25/25 matched twice, 15/15 malformed inconclusive |
 | B3 runner reliability | 100 disposable runs with zero leaked state or surviving workers. All forced crash, cancellation, timeout and call-budget tests classified. JSON and JUnit totals agree | 100 clean + 4 classified failures, 104 workers reaped, totals matched |
 | B4 coverage | All 12 scenario families have a reviewed success and adverse example. Detect 100% of predeclared critical seeded bugs. Report actual fault coverage separately. No safe alternate path flagged | 12 safe, 12 seeded findings, 2 valid alternatives, 8/8 faults observed |
+| Live models | 2 models × 12 scenarios × 5 paired seeds, reported token counts and costs | 120 trials, 420 metered calls, zero runner errors. 3/60 and 6/60 passed |
 | B5 onboarding | Two independent team installs, each within 60 minutes to a useful result. Compare time to add second case against existing approach | No pilots |
 | B6 adoption | Two teams use reports for three consecutive weeks. At least one documented release decision or retained regression. Record every disputed critical verdict and resolution | No pilots |
 
@@ -97,7 +100,7 @@ B1 measures repeatability of scripted fixtures only. It says nothing about produ
 
 - Local-first Python with standard library SQLite, unittest and JSON for M1. uv and pytest were unavailable locally. Revisit dependency management when packaging M2/M3. Keep CI and the user path reproducible.
 - The simulator models one order with a $100 balance. First eligible write times out. The same key returns the earlier receipt and a fresh key can produce a second refund. These are demo semantics, not a provider guarantee.
-- SDK 0.3.0 runs trusted synchronous handlers in supervised POSIX workers with parent-owned in-memory ledgers. No untrusted-code sandbox, live provider validation or deployed service. The old SQLite demo retains its own pinned offline regrade format. [Local benchmark report](agent-testing/reports/BENCHMARKS.md).
+- SDK 0.4.0 runs trusted synchronous handlers in supervised POSIX workers with parent-owned in-memory ledgers. No untrusted-code sandbox, live provider validation or deployed service. The old SQLite demo retains its own pinned offline regrade format. [Local benchmark report](agent-testing/reports/BENCHMARKS.md).
 - No external sign-off on golden outcomes yet. Customer-side execution and synthetic data remain the default. Keep hosted services, model judges and automatic scenario generation out of the critical path.
 
 ## Session log
@@ -111,3 +114,5 @@ For each future session append date, changes, checks and measurements, remaining
 **2026-12-24 — M3, M4 and M5 preparation.** Implemented the Python SDK, example integration, supervised runner, twelve scenarios, comparison and JUnit export. A crash probe exposed a restricted-host process-group cleanup error. Fixed the fallback and reran sh verify.sh successfully. All 19 tests and B1–B4 passed. Built the wheel with pip and ran agent-lab against a copied adapter outside the checkout. Regenerated reports with reliability.report and reliability.suite. B5 and B6 need external usage. Next M5.1, no independent pilot data received.
 
 **2026-12-24 — pilot rehearsal.** Ran python pilot_smoke.py with installed SDK 0.3.0 in two disposable downstream projects. Clean sample 12/12, strict exit 0. Injected regression 11/12, strict exit 1, only after-commit failed. No external outreach or independent usage. M5.1 remains open.
+
+**2026-12-24 — SDK 0.4.0.** Added the local Ollama action loop, repeated paired comparisons, usage tracking, optional per-million price estimates and offline report generation. Ran reliability.experiment for Qwen 2.5 0.5B and 1.5B with five seeds, reliability.model_report and sh verify.sh. All 24 tests and B1–B4 passed. The reference scripts remain separate from measured model results. Zero API fees. The smaller agent caused duplicate effects in 35 trials. The larger skipped all tools. Next engineering task is to test a revised prompt against this frozen baseline on held-out seeds. M5 external trials remain open.
