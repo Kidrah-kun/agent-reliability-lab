@@ -28,7 +28,14 @@ def main():
             return rpc("lookup")
 
     module, name = config["adapter"].split(":")
-    handler = getattr(import_module(module), name)(Tools())
+    factory = getattr(import_module(module), name)
+    if "model_config" in config:
+        def meter(data):
+            with lock:
+                send(data)
+        handler = factory(Tools(), config["model_config"], meter)
+    else:
+        handler = factory(Tools())
     count = config["deliveries"]
     barrier = Barrier(count) if config["concurrent"] else None
 

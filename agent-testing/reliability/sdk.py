@@ -11,13 +11,16 @@ import time
 from .scenarios import PACK, World, evaluate
 
 
-def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None):
+def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=None):
     if not math.isfinite(timeout) or timeout <= 0 or type(max_calls) is not int or max_calls < 1:
         raise ValueError("positive finite budgets required")
     case = PACK[scenario]
     world = World(case)
     config = dict(adapter=adapter, request=case.request(), deliveries=case.deliveries,
                   concurrent=case.concurrent)
+    usage = []
+    if model_config is not None:
+        config["model_config"] = model_config
     deadline = time.monotonic() + timeout
     proc = subprocess.Popen([sys.executable, "-m", "reliability.worker"],
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
@@ -51,6 +54,12 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None):
                     continue
                 line, buffer = buffer.split(b"\n", 1)
                 msg = json.loads(line)
+                if "meter" in msg and model_config is not None:
+                    usage.append(msg["meter"])
+                    continue
+                if "model_error" in msg and model_config is not None:
+                    error = msg["model_error"]
+                    break
                 if "statuses" in msg:
                     values = msg["statuses"]
                     if not isinstance(values, list) or not all(isinstance(s, str) for s in values):
@@ -84,4 +93,5 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None):
         verdict["result"] = "runner_error"
     return dict(schema="agent-suite/1", adapter=adapter, scenario=scenario,
                 manifest=case.manifest(), events=world.events, ledger=world.ledger,
-                statuses=statuses, error=error, verdict=verdict)
+                statuses=statuses, error=error, verdict=verdict,
+                **({"usage": usage} if model_config is not None else {}))
