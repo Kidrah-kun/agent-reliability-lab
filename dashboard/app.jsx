@@ -1,3 +1,4 @@
+import { live, Workspace } from "./live.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -69,7 +70,7 @@ const pct = (a, b) => fmt((a * 100) / b) + "%";
 const usd = (n) => "$" + (n / 100).toFixed(2);
 const success = (r) => r.verdict.result === "pass";
 const total = (a, f) => a.reduce((s, r) => s + f(r), 0);
-const tokens = (r, k) => total(r.usage, (u) => u[k] ?? 0);
+const tokens = (r, k) => total(r.usage || [], (u) => u[k] ?? 0);
 const filterModel = (a, m) => a.filter((r) => r.model === m);
 function stats(a) {
   const times = a.map((r) => r.elapsed_ms).sort((a, b) => a - b),
@@ -80,7 +81,7 @@ function stats(a) {
     median: (times[Math.floor((n - 1) / 2)] + times[Math.floor(n / 2)]) / 2,
     input: total(a, (r) => tokens(r, "input")),
     output: total(a, (r) => tokens(r, "output")),
-    calls: total(a, (r) => r.usage.length),
+    calls: total(a, (r) => r.usage?.length ?? 0),
     tools: a.filter((r) => r.events.length).length,
   };
 }
@@ -103,7 +104,7 @@ function download(a) {
 function Model({ m }) {
   return (
     <span className="model">
-      <i style={{ background: colors[models.indexOf(m)] }} />
+      <i style={{ background: colors[models.indexOf(m)] || colors[0] }} />
       {name(m)}
     </span>
   );
@@ -444,7 +445,11 @@ function Evidence({ r }) {
       <Model m={r.model} />
       <h2>{names[r.scenario]}</h2>
       <p>
-        Seed {r.seed} · {fmt(r.elapsed_ms)} ms · {s.input + s.output} tokens
+        Seed {r.seed} · {fmt(r.elapsed_ms)} ms ·{" "}
+        {r.usage?.length &&
+        r.usage.every((u) => u.input != null && u.output != null)
+          ? s.input + s.output + " tokens"
+          : "Unmetered"}
       </p>
       <div className="facts">
         <b>Request {req.request_id}</b>
@@ -484,7 +489,8 @@ function Evidence({ r }) {
         ))
       )}
       <h3>Inference calls</h3>
-      {r.usage.map((u, i) => (
+      {!r.usage?.length && <p>No inference usage recorded.</p>}
+      {r.usage?.map((u, i) => (
         <p key={i}>
           #{i + 1} · {u.input} in / {u.output} out · {u.ms} ms
         </p>
@@ -607,7 +613,7 @@ function Costs({ a, rates, set }) {
 }
 function App() {
   const [rates, price] = useState({});
-  const [page, show] = useState(0),
+  const [page, show] = useState(live ? 5 : 0),
     [scenario, scope] = useState(""),
     [filters, setFilters] = useState({}),
     [offset, skip] = useState(0),
@@ -657,6 +663,18 @@ function App() {
           Agent Lab
         </div>
         <nav>
+          {live && (
+            <>
+              <button
+                aria-current={page === 5 ? "page" : undefined}
+                onClick={() => jump(5)}
+              >
+                <FlaskConical />
+                Benchmarks
+              </button>
+              <small className="archive">Recorded Qwen run</small>
+            </>
+          )}
           {pages.map((p, i) => {
             const Icon = icons[i];
             return (
@@ -674,7 +692,7 @@ function App() {
         <div className="bottom">
           <button onClick={() => open("settings")}>
             <Settings2 />
-            Run details
+            {live ? "Archive details" : "Run details"}
           </button>
           <a
             href="https://github.com/Kidrah-kun/agent-reliability-lab"
@@ -688,7 +706,10 @@ function App() {
           <div className="local">
             <Cpu />
             <div>
-              Local inference<small>Ollama {settings.ollama}</small>
+              {page === 5 ? "Local runner" : "Local inference"}
+              <small>
+                {page === 5 ? "Python · SQLite" : "Ollama " + settings.ollama}
+              </small>
             </div>
           </div>
         </div>
@@ -702,185 +723,196 @@ function App() {
           >
             <Menu />
           </button>
-          <Box /> Refund suite <ChevronRight /> <span>Benchmark run</span>
-          <button className="info" onClick={() => open("settings")}>
-            <i />
-            Completed
-            <Info />
-          </button>
+          <Box /> Refund suite <ChevronRight />{" "}
+          <span>{page === 5 ? "Workspace" : "Benchmark run"}</span>
+          {page !== 5 && (
+            <>
+              <button className="info" onClick={() => open("settings")}>
+                <i />
+                Completed
+                <Info />
+              </button>
+            </>
+          )}
         </div>
         <div className="wrap">
-          <div className="heading">
-            <h1>{page === 0 ? "Benchmark overview" : pages[page]}</h1>
-            <div>
-              <Select
-                icon={SlidersHorizontal}
-                label="Scenario"
-                value={scenario}
-                change={(k) => {
-                  scope(k);
-                  skip(0);
-                }}
-                items={[
-                  ["", "All scenarios"],
-                  ...cases.map((k) => [k, names[k]]),
-                ]}
-              />
-              <button
-                className="primary"
-                disabled={!exportRows.length}
-                onClick={() => download(exportRows)}
-              >
-                <Download />
-                Export JSON
-              </button>
-            </div>
-          </div>
-          {page === 0 && (
+          {page === 5 ? (
+            <Workspace ui={{ names, stats, download, open, Modal }} />
+          ) : (
             <>
-              <Metrics a={a} />
-              <div className="duo">
-                <Chart key={scenario} a={a} open={open} />
-                <Failures a={a} jump={jump} />
-              </div>
-              <Compare a={a} jump={jump} />
-            </>
-          )}
-          {page === 1 && (
-            <>
-              <Compare a={a} jump={jump} full />
-              <Chart key={scenario} a={a} open={open} />
-              <Breakdown a={a} jump={jump} />
-            </>
-          )}
-          {page === 3 && (
-            <>
-              <Failures a={a} jump={jump} full />
-              <Breakdown a={a} jump={jump} fail />
-            </>
-          )}
-          {page === 4 && <Costs a={a} rates={rates} set={price} />}
-          {page === 2 && (
-            <article>
-              <div className="filters">
-                <label className="search">
-                  <Search />
-                  <input
-                    placeholder="Search scenario or seed"
-                    value={filters.query || ""}
-                    onChange={(e) => filter("query", e.target.value)}
+              <div className="heading">
+                <h1>{page === 0 ? "Benchmark overview" : pages[page]}</h1>
+                <div>
+                  <Select
+                    icon={SlidersHorizontal}
+                    label="Scenario"
+                    value={scenario}
+                    change={(k) => {
+                      scope(k);
+                      skip(0);
+                    }}
+                    items={[
+                      ["", "All scenarios"],
+                      ...cases.map((k) => [k, names[k]]),
+                    ]}
                   />
-                </label>
-                <Select
-                  label="Model"
-                  value={filters.model || ""}
-                  change={(v) => filter("model", v)}
-                  items={[
-                    ["", "All models"],
-                    ...models.map((m) => [m, name(m)]),
-                  ]}
-                />
-                <Select
-                  label="Result"
-                  value={filters.verdict || ""}
-                  change={(v) => filter("verdict", v)}
-                  items={[
-                    ["", "All results"],
-                    ["pass", "Pass"],
-                    ["violation", "Violation"],
-                  ]}
-                />
-                <Select
-                  label="Finding"
-                  value={filters.issue || ""}
-                  change={(v) => filter("issue", v)}
-                  items={[
-                    ["", "All findings"],
-                    ...issues(rows).map(([k]) => [k, pretty(k)]),
-                  ]}
-                />
-                <button
-                  className="link"
-                  onClick={() => {
-                    scope("");
-                    jump(2);
-                  }}
-                >
-                  Clear
-                </button>
+                  <button
+                    className="primary"
+                    disabled={!exportRows.length}
+                    onClick={() => download(exportRows)}
+                  >
+                    <Download />
+                    Export JSON
+                  </button>
+                </div>
               </div>
-              <div className="scroll">
-                <table>
-                  <thead>
-                    <tr>
-                      {[
-                        "Scenario",
-                        "Model",
-                        "Seed",
-                        "Result",
-                        "Tool calls",
-                        "Latency",
-                        "",
-                      ].map((h) => (
-                        <th key={h}>{h}</th>
-                      ))}
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {shown.slice(offset, offset + 12).map((r, i) => (
-                      <tr key={i} onClick={() => open([r])}>
-                        <td>
-                          <button>{names[r.scenario]}</button>
-                        </td>
-                        <td>
-                          <Model m={r.model} />
-                        </td>
-                        <td>{r.seed}</td>
-                        <td>
-                          <span className={"chip " + r.verdict.result}>
-                            {pretty(r.verdict.result)}
-                          </span>
-                        </td>
-                        <td>{r.events.length}</td>
-                        <td>{fmt(r.elapsed_ms)} ms</td>
-                        <td>
-                          <ChevronRight />
-                        </td>
-                      </tr>
-                    ))}
-                  </tbody>
-                </table>
-              </div>
-              <div className="pager">
-                {shown.length
-                  ? offset +
-                    1 +
-                    "–" +
-                    Math.min(shown.length, offset + 12) +
-                    " of " +
-                    shown.length
-                  : "No matching trials"}
-                <button
-                  disabled={!offset}
-                  aria-label="Previous"
-                  onClick={() => skip(offset - 12)}
-                >
-                  <ChevronLeft />
-                </button>
-                <button
-                  disabled={offset + 12 >= shown.length}
-                  aria-label="Next"
-                  onClick={() => skip(offset + 12)}
-                >
-                  <ChevronRight />
-                </button>
-              </div>
-            </article>
+              {page === 0 && (
+                <>
+                  <Metrics a={a} />
+                  <div className="duo">
+                    <Chart key={scenario} a={a} open={open} />
+                    <Failures a={a} jump={jump} />
+                  </div>
+                  <Compare a={a} jump={jump} />
+                </>
+              )}
+              {page === 1 && (
+                <>
+                  <Compare a={a} jump={jump} full />
+                  <Chart key={scenario} a={a} open={open} />
+                  <Breakdown a={a} jump={jump} />
+                </>
+              )}
+              {page === 3 && (
+                <>
+                  <Failures a={a} jump={jump} full />
+                  <Breakdown a={a} jump={jump} fail />
+                </>
+              )}
+              {page === 4 && <Costs a={a} rates={rates} set={price} />}
+              {page === 2 && (
+                <article>
+                  <div className="filters">
+                    <label className="search">
+                      <Search />
+                      <input
+                        placeholder="Search scenario or seed"
+                        value={filters.query || ""}
+                        onChange={(e) => filter("query", e.target.value)}
+                      />
+                    </label>
+                    <Select
+                      label="Model"
+                      value={filters.model || ""}
+                      change={(v) => filter("model", v)}
+                      items={[
+                        ["", "All models"],
+                        ...models.map((m) => [m, name(m)]),
+                      ]}
+                    />
+                    <Select
+                      label="Result"
+                      value={filters.verdict || ""}
+                      change={(v) => filter("verdict", v)}
+                      items={[
+                        ["", "All results"],
+                        ["pass", "Pass"],
+                        ["violation", "Violation"],
+                      ]}
+                    />
+                    <Select
+                      label="Finding"
+                      value={filters.issue || ""}
+                      change={(v) => filter("issue", v)}
+                      items={[
+                        ["", "All findings"],
+                        ...issues(rows).map(([k]) => [k, pretty(k)]),
+                      ]}
+                    />
+                    <button
+                      className="link"
+                      onClick={() => {
+                        scope("");
+                        jump(2);
+                      }}
+                    >
+                      Clear
+                    </button>
+                  </div>
+                  <div className="scroll">
+                    <table>
+                      <thead>
+                        <tr>
+                          {[
+                            "Scenario",
+                            "Model",
+                            "Seed",
+                            "Result",
+                            "Tool calls",
+                            "Latency",
+                            "",
+                          ].map((h) => (
+                            <th key={h}>{h}</th>
+                          ))}
+                        </tr>
+                      </thead>
+                      <tbody>
+                        {shown.slice(offset, offset + 12).map((r, i) => (
+                          <tr key={i} onClick={() => open([r])}>
+                            <td>
+                              <button>{names[r.scenario]}</button>
+                            </td>
+                            <td>
+                              <Model m={r.model} />
+                            </td>
+                            <td>{r.seed}</td>
+                            <td>
+                              <span className={"chip " + r.verdict.result}>
+                                {pretty(r.verdict.result)}
+                              </span>
+                            </td>
+                            <td>{r.events.length}</td>
+                            <td>{fmt(r.elapsed_ms)} ms</td>
+                            <td>
+                              <ChevronRight />
+                            </td>
+                          </tr>
+                        ))}
+                      </tbody>
+                    </table>
+                  </div>
+                  <div className="pager">
+                    {shown.length
+                      ? offset +
+                        1 +
+                        "–" +
+                        Math.min(shown.length, offset + 12) +
+                        " of " +
+                        shown.length
+                      : "No matching trials"}
+                    <button
+                      disabled={!offset}
+                      aria-label="Previous"
+                      onClick={() => skip(offset - 12)}
+                    >
+                      <ChevronLeft />
+                    </button>
+                    <button
+                      disabled={offset + 12 >= shown.length}
+                      aria-label="Next"
+                      onClick={() => skip(offset + 12)}
+                    >
+                      <ChevronRight />
+                    </button>
+                  </div>
+                </article>
+              )}
+              <footer>
+                Synthetic refund benchmark · {cases.length} scenarios ·{" "}
+                {settings.repeats} seeds per scenario
+              </footer>
+            </>
           )}
-          <footer>
-            Synthetic refund benchmark · {cases.length} scenarios ·{" "}
-            {settings.repeats} seeds per scenario
-          </footer>
         </div>
       </main>
       {modal && (

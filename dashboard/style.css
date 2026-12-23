@@ -856,3 +856,186 @@ pre {
     gap: 6px;
   }
 }
+.archive {
+  margin: 24px 14px 4px;
+  color: #a6afc9;
+}
+.launch form,
+.running,
+.registered,
+.delta,
+.review header,
+.launch header {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 14px;
+}
+.launch form {
+  align-items: end;
+  margin: 22px 0 8px;
+}
+.launch label,
+.register label,
+.review label {
+  display: grid;
+  gap: 6px;
+  font-weight: 550;
+  font-size: 13px;
+}
+.launch label:first-child {
+  flex: 1;
+  min-width: 180px;
+}
+.launch select,
+.register input,
+.register select,
+.review select {
+  height: 40px;
+  border: 1px solid #d9ddea;
+  background: #fafbfe;
+  padding: 0 12px;
+  border-radius: 7px;
+  appearance: auto;
+  width: 100%;
+  max-width: 100%;
+  field-sizing: fixed;
+  min-width: 0;
+}
+.launch .primary,
+.register .primary {
+  height: 40px;
+  justify-content: center;
+}
+.launch p,
+.registered code,
+article code,
+.runSummary h3,
+.runSummary p {
+  overflow-wrap: anywhere;
+}
+.register {
+  display: grid;
+  gap: 18px;
+  width: min(420px, 90vw);
+  padding: 24px;
+}
+.register label {
+  min-width: 0;
+}
+[role="alert"] {
+  color: #a03731;
+  background: #ffebe6;
+  padding: 12px;
+  border-radius: 8px;
+}
+.running,
+.delta {
+  background: #efedff;
+  border-radius: 8px;
+  padding: 14px;
+  color: #4937ac;
+  margin-top: 16px;
+}
+.running progress {
+  flex: 1;
+  accent-color: var(--purple);
+}
+.registered {
+  margin: 15px 0;
+  border-top: 1px solid var(--line);
+  padding-top: 15px;
+}
+.registered code {
+  color: var(--dim);
+  font-size: 12px;
+}
+.registered svg {
+  margin-left: auto;
+  color: #098364;
+}
+.empty {
+  padding: 42px 0;
+  text-align: center;
+}
+.empty svg {
+  color: var(--purple);
+  height: 32px;
+  width: 32px;
+  margin-bottom: 10px;
+}
+.pair {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 300px), 1fr));
+  gap: 14px;
+}
+.runSummary {
+  background: #f6f7fb;
+  padding: 18px;
+  border-radius: 10px;
+}
+.runSummary strong {
+  font-size: 26px;
+  letter-spacing: -0.045em;
+}
+.runStats {
+  display: flex;
+  gap: 12px;
+  flex-wrap: wrap;
+  color: var(--dim);
+  font-size: 13px;
+}
+.review label {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+}
+.review label select {
+  width: auto;
+  max-width: 225px;
+}
+article header {
+  flex-wrap: wrap;
+}
+.chip.running {
+  margin: 0;
+  padding: 3px 8px;
+  display: inline-block;
+}
+@media (max-width: 560px) {
+  .launch form,
+  .launch label,
+  .launch .primary {
+    width: 100%;
+  }
+  .launch label:first-child {
+    min-width: 0;
+  }
+  .register {
+    padding: 16px;
+  }
+  .running progress {
+    width: 80px;
+  }
+}
+.outcomes {
+  display: flex;
+  gap: 3px;
+  margin: 12px 0 14px;
+}
+.outcomes i {
+  height: 9px;
+  background: #eb806a;
+  border-radius: 2px;
+  flex: 1;
+}
+.outcomes .pass {
+  background: #13a286;
+}
+.outcomes .runner_error,
+.outcomes .uncovered {
+  background: #8791a7;
+}
+.delta span {
+  margin-left: auto;
+}
