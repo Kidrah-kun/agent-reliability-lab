@@ -6,6 +6,12 @@ A local Python SDK for testing trusted support agents against synthetic refund f
 
 [Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
+## Benchmark dashboard
+
+[Download the offline dashboard](agent-testing/reports/dashboard.html) and open the saved HTML file in a browser. Select a chart point to compare the two agents on the same request, or open a failure category to review individual tool calls. [Build and test instructions](dashboard/README.md)
+
+![Agent Lab dashboard showing the recorded benchmark](dashboard/overview.png)
+
 ## Live LLM comparison
 
 [Measured results](agent-testing/reports/models/README.md) · [Inference and pricing guide](agent-testing/MODELS.md)

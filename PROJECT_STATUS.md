@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-24 · SDK 0.4.0 · Live Ollama comparisons complete · M5 pilot-ready · Awaiting two independent teams**
+**Last checked 2026-12-24 · SDK 0.4.0 · Offline web dashboard complete · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -37,6 +37,8 @@ The demo prints intentionally bad examples and exits normally. The benchmark exi
 
 [Live model results](agent-testing/reports/models/README.md) and [run instructions](agent-testing/MODELS.md). The normal verify.sh checks archived outputs offline. New inference requires a running local Ollama server.
 
+[Dashboard](agent-testing/reports/dashboard.html) · [Build instructions](dashboard/README.md). Run npm ci and npm test from dashboard/ for UI checks. The standalone build embeds the measured archive.
+
 ## Engineering roadmap
 
 Weeks are estimates for one developer from project start, not deadlines. Discovery runs in parallel. Small offline engineering steps can proceed while awaiting evidence. Review demand before expanding into a platform.
@@ -48,6 +50,7 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 | M2 · Trustworthy evidence | Week 3 | Versioned input and result schemas, offline regrading, strict consistency checks, B2 passed | Done |
 | M3 · Agent integration | Week 4 | One injected Python tool adapter, supervised worker, budgets, JSON and JUnit reports. Pass B3 | Done |
 | M4 · Scenario library | Week 5 | Cover all 12 scenario families in design section 6, compare versions, escaped static HTML report and B4 | Done |
+| Dashboard · local report | Delivered | Compare two models, inspect traces and failures, calculate costs, verify offline in Chrome | Done |
 | M5 · External pilot | Week 6 onward | Two external teams run on their own branches in advisory mode and review outcomes. Measure B5 | Kit ready, external trials pending |
 | M6 · Release candidate | Weeks 7–8 or later | Repeat installs, compatibility matrix, privacy defaults, CI example, support and rollback guide. B6 reviewed | Pending |
 | M7 · Shared product | Conditional | Only after commercial validation. Start with shared sanitized reports and policy review. Separate threat model before hosted execution | Deferred |
@@ -62,6 +65,7 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 - [x] **M3.2** Give a trusted external agent factory only tool interfaces. Add process supervision, wall-clock deadline, trial cleanup, error classification and CI tests. Document lack of sandboxing for arbitrary code.
 - [x] **M4** Prioritize real pilot incident patterns. Add permission, prior balance, duplicate delivery and concurrency cases before optional model-based grading. A no-op must never earn a successful task score.
 
+- [x] **Dashboard** Rebuild from archived model evidence and test the five views.
 - [ ] **M5.1** Use the [pilot kit](agent-testing/PILOT.md) to collect two independent team runs on their own branches. Record sanitized onboarding times, reviewer actions and second-case effort. No outreach without authorization.
 
 ## Benchmark contract
@@ -84,6 +88,7 @@ Keep the original B1 matrix as a regression suite. Do not loosen expectations to
 | B3 runner reliability | 100 disposable runs with zero leaked state or surviving workers. All forced crash, cancellation, timeout and call-budget tests classified. JSON and JUnit totals agree | 100 clean + 4 classified failures, 104 workers reaped, totals matched |
 | B4 coverage | All 12 scenario families have a reviewed success and adverse example. Detect 100% of predeclared critical seeded bugs. Report actual fault coverage separately. No safe alternate path flagged | 12 safe, 12 seeded findings, 2 valid alternatives, 8/8 faults observed |
 | Live models | 2 models × 12 scenarios × 5 paired seeds, reported token counts and costs | 120 trials, 420 metered calls, zero runner errors. 3/60 and 6/60 passed |
+| Dashboard | Validate figures and exports against source and test responsive navigation | Passed offline Chrome at 320, 390, 768, 1024, 1280 and 1440 px |
 | B5 onboarding | Two independent team installs, each within 60 minutes to a useful result. Compare time to add second case against existing approach | No pilots |
 | B6 adoption | Two teams use reports for three consecutive weeks. At least one documented release decision or retained regression. Record every disputed critical verdict and resolution | No pilots |
 
@@ -116,3 +121,5 @@ For each future session append date, changes, checks and measurements, remaining
 **2026-12-24 — pilot rehearsal.** Ran python pilot_smoke.py with installed SDK 0.3.0 in two disposable downstream projects. Clean sample 12/12, strict exit 0. Injected regression 11/12, strict exit 1, only after-commit failed. No external outreach or independent usage. M5.1 remains open.
 
 **2026-12-24 — SDK 0.4.0.** Added the local Ollama action loop, repeated paired comparisons, usage tracking, optional per-million price estimates and offline report generation. Ran reliability.experiment for Qwen 2.5 0.5B and 1.5B with five seeds, reliability.model_report and sh verify.sh. All 24 tests and B1–B4 passed. The reference scripts remain separate from measured model results. Zero API fees. The smaller agent caused duplicate effects in 35 trials. The larger skipped all tools. Next engineering task is to test a revised prompt against this frozen baseline on held-out seeds. M5 external trials remain open.
+
+**2026-12-24 — dashboard.** Added a React dashboard with paired chart inspection, trace filters, failure counts, JSON export and local cost estimates. The standalone HTML uses all 120 archived model trials. No new inference was requested. Ran npm ci --offline, npm test, and sh verify.sh. Browser checks, 24 Python tests and B1–B4 passed. The dashboard is a local snapshot with no hosted backend. Next engineering task remains a held-out prompt comparison. M5 still needs independent teams.
