@@ -6,7 +6,18 @@ A local Python SDK for testing trusted support agents against synthetic refund f
 
 [Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
-## Benchmark dashboard
+## Run benchmarks in your browser
+
+~~~sh
+cd agent-testing
+python3 -m reliability.server --allow examples.pilot_agent:build
+~~~
+
+Open [the live dashboard](http://127.0.0.1:8787). Register an agent, run one to five repeats of the refund suite, and compare completed runs from local history. [Setup, custom adapters and local Ollama](dashboard/LIVE.md)
+
+![Live benchmark comparison](dashboard/comparison.png)
+
+## Offline benchmark dashboard
 
 [Download the offline dashboard](agent-testing/reports/dashboard.html) and open the saved HTML file in a browser. Select a chart point to compare the two agents on the same request, or open a failure category to review individual tool calls. [Build and test instructions](dashboard/README.md)
 

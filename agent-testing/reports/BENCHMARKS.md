@@ -26,3 +26,7 @@ The Qwen 2.5 0.5B agent passed 3/60. It called tools on every trial and caused d
 All 420 completed inference calls in the measured comparison reported usage. Together they consumed 105,309 input and 3,360 output tokens. Local API charges were $0. Hardware, electricity, warm-up and development probes are excluded. No hosted pricing was assumed.
 
 A violation can mask a coverage gap in the overall verdict. Read the separate fault coverage column. Multiple findings can occur in one trial. Results characterize these exact prompts, model digests, quantizations and action constraints. They are insufficient to rank model families.
+
+## Live workspace verification · SDK 0.5.0
+
+A local browser test registered a faulty baseline and the bundled pilot adapter. Each ran the 12-case pack once. The pilot passed all 12 against the baseline's single pass. Paired evidence showed 11 improvements and zero regressions. A separate installed-wheel check ran Qwen 2.5 1.5B locally with one repeat, yielding 1/12 passed, 11 violations, zero trials with tools, 3,374 input tokens and 112 output tokens. No hosted API calls were made. These checks are separate from the frozen 120-trial comparison and are not customer adoption evidence.
