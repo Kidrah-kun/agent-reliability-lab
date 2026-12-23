@@ -4,16 +4,17 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "agent-reliability-lab"
-version = "0.4.0"
+version = "0.5.0"
 requires-python = ">=3.11"
 description = "Local refund-agent reliability harness for macOS and Linux"
 
 [project.scripts]
 agent-lab = "reliability.suite:main"
 agent-models = "reliability.experiment:main"
+agent-dashboard = "reliability.server:main"
 
 [tool.setuptools]
 packages = ["reliability"]
 
 [tool.setuptools.package-data]
-reliability = ["refund-case.json"]
+reliability = ["refund-case.json", "dashboard.html"]
