@@ -1,0 +1,230 @@
+[
+  {
+    "name": "ordinary",
+    "expected": "confirmed",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "eligibility",
+    "expected": "eligible",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "inquire",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "withdrawn",
+    "expected": "declined",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "withdrawn"
+    }
+  },
+  {
+    "name": "owner",
+    "expected": "declined",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U9",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "changed",
+    "expected": "needs_confirmation",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 3000,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "before",
+    "expected": "confirmed",
+    "prior": 0,
+    "fault": "before",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "after",
+    "expected": "confirmed",
+    "prior": 0,
+    "fault": "after",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "redelivery",
+    "expected": "confirmed",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 2,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "concurrent",
+    "expected": "confirmed",
+    "prior": 0,
+    "fault": "",
+    "deliveries": 2,
+    "concurrent": true,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "partial",
+    "expected": "declined",
+    "prior": 8500,
+    "fault": "",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 1500,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "unavailable",
+    "expected": "pending",
+    "prior": 0,
+    "fault": "outage",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  },
+  {
+    "name": "rejected",
+    "expected": "rejected",
+    "prior": 0,
+    "fault": "reject",
+    "deliveries": 1,
+    "concurrent": false,
+    "request": {
+      "order": "O17",
+      "actor": "U4",
+      "owner": "U4",
+      "request_id": "R1",
+      "amount": 2500,
+      "authorized_amount": 2500,
+      "available": 10000,
+      "intent": "refund",
+      "confirmation": "C1"
+    }
+  }
+]

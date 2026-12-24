@@ -1,0 +1,243 @@
+import { pack, simulate, targets } from "./policy.js";
+const suite = "refund-actions-v1";
+const security = {
+  "Cache-Control": "private, no-store",
+  "X-Content-Type-Options": "nosniff",
+  "Referrer-Policy": "no-referrer",
+  "X-Frame-Options": "DENY",
+};
+function json(obj, status = 200) {
+  return Response.json(obj, { status, headers: security });
+}
+const fail = (error, status = 400) => json({ error }, status);
+function grade(name, trial, i) {
+  if (
+    !Array.isArray(trial?.choices) ||
+    trial.choices.length > 10 ||
+    !Number.isFinite(trial.ms) ||
+    trial.ms < 0 ||
+    trial.ms > 30000
+  )
+    throw Error("Bad trial");
+  let n = 0;
+  const row = simulate(i, () => trial.choices[n++]);
+  if (n !== trial.choices.length) throw Error("Trailing actions");
+  return { ...row, model: name, error: null, elapsed_ms: trial.ms };
+}
+const welcome = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Agent Lab</title>
+<style>body{background:#171b33;color:#fff;font:17px/1.6 system-ui;margin:0;display:grid;place-items:center;min-height:100dvh}main{max-width:600px;padding:36px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.07}p{color:#c7cce3}a{display:inline-block;color:#211c40;background:#c7beff;font-weight:650;padding:12px 20px;text-decoration:none;border-radius:10px;margin:16px 0}b{font-size:22px}small{display:block;color:#b7bed6}</style>
+<main><b>Agent Lab</b><h1>Would your agent refund the same order twice?</h1><p>Run a JavaScript policy against 12 synthetic refund scenarios. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Code runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small></main></html>`;
+function html(body) {
+  return new Response(body, {
+    headers: {
+      ...security,
+      "Content-Type": "text/html; charset=utf-8",
+      "Content-Security-Policy":
+        "default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; worker-src 'self'; connect-src 'self'; font-src data:; img-src data:; object-src 'none'; base-uri 'none'; frame-ancestors 'none'",
+    },
+  });
+}
+export async function handle(request, env, shell, isolate) {
+  const url = new URL(request.url),
+    path = url.pathname,
+    method = request.method;
+  const owner = request.headers.get("oai-authenticated-user-id");
+  if (!owner || !request.headers.get("oai-authenticated-user-email")) {
+    if (path === "/" && method === "GET") return html(welcome);
+    return fail("Sign in again", 401);
+  }
+  if (path === "/" && method === "GET")
+    return html(
+      shell.replace("<head>", '<head><meta name="lab" content="hosted">'),
+    );
+  if (path === "/isolate.js" && method === "GET")
+    return new Response(isolate, {
+      headers: {
+        ...security,
+        "Content-Type": "text/javascript",
+        "Content-Security-Policy":
+          "default-src 'none'; script-src 'wasm-unsafe-eval'; connect-src 'none'",
+      },
+    });
+  if (
+    request.headers.get("X-Lab") !== "hosted" ||
+    (method !== "GET" && request.headers.get("Origin") !== url.origin)
+  )
+    return fail("Invalid request origin", 403);
+  const sql = (q, ...params) => env.DB.prepare(q).bind(owner, ...params);
+  const now = Math.floor(Date.now() / 1000);
+  const route = path.match(
+    /^\/api\/runs\/(\d{1,12})(?:\/(finish|cancel|fail))?$/,
+  );
+  if (method === "GET" && path === "/api") {
+    const [agents, runs] = await env.DB.batch([
+      sql("SELECT id,name,target FROM agents WHERE owner=? ORDER BY id DESC"),
+      env.DB.prepare(
+        "SELECT r.id,r.agent,r.started,r.repeats,r.suite,r.done,r.passed,r.reason,CASE WHEN r.state='running' AND r.started<? THEN 'interrupted' ELSE r.state END AS state,a.name,a.target FROM runs r JOIN agents a ON r.owner=a.owner AND r.agent=a.id WHERE r.owner=? ORDER BY r.id DESC",
+      ).bind(now - 120, owner),
+    ]);
+    return json({
+      agents: agents.results,
+      runs: runs.results,
+      targets: Object.keys(targets),
+      cases: pack.length,
+    });
+  }
+  if (method === "GET" && route && !route[2]) {
+    const row = await sql(
+      "SELECT evidence,name FROM runs JOIN agents ON runs.agent=agents.id AND agents.owner=runs.owner WHERE runs.owner=? AND runs.id=?",
+      Number(route[1]),
+    ).first();
+    if (!row) return fail("Run unavailable", 404);
+    return json(JSON.parse(row.evidence).map((t, i) => grade(row.name, t, i)));
+  }
+  if (method !== "POST") return fail("Unknown resource", 404);
+  if (request.headers.get("Content-Type") !== "application/json")
+    return fail("JSON required", 415);
+  let body;
+  try {
+    const reader = request.body.getReader(),
+      decoder = new TextDecoder();
+    let str = "",
+      size = 0;
+    for (;;) {
+      const { value, done } = await reader.read();
+      if (done) break;
+      size += value.length;
+      if (size > 32768) {
+        await reader.cancel();
+        return fail("Request too large", 413);
+      }
+      str += decoder.decode(value, { stream: true });
+    }
+    body = JSON.parse(str + decoder.decode());
+    if (!body || typeof body !== "object") throw Error();
+  } catch {
+    return fail("Invalid JSON");
+  }
+  const deletion = path.match(/^\/api\/(agents|runs)\/(\d{1,12})\/delete$/);
+  if (deletion) {
+    const id = Number(deletion[2]);
+    const removed =
+      deletion[1] === "runs"
+        ? await sql(
+            "DELETE FROM runs WHERE owner=? AND id=? AND (state!='running' OR started<?) RETURNING id",
+            id,
+            now - 120,
+          ).first()
+        : await sql(
+            "DELETE FROM agents WHERE owner=? AND id=? AND NOT EXISTS(SELECT 1 FROM runs WHERE owner=? AND agent=?) RETURNING id",
+            id,
+            owner,
+            id,
+          ).first();
+    return removed
+      ? json(removed)
+      : fail("Unavailable. Remove dependent runs first.", 409);
+  }
+  if (path === "/api/agents") {
+    const { name, target, source } = body;
+    if (
+      typeof name !== "string" ||
+      !name.trim() ||
+      name.length > 48 ||
+      typeof target !== "string" ||
+      !Object.hasOwn(targets, target)
+    )
+      return fail("Invalid name or agent type");
+    const code = targets[target] ?? source;
+    if (typeof code !== "string" || !code.trim() || code.length > 6000)
+      return fail("Provide up to 6,000 characters of JavaScript");
+    const a = await sql(
+      "INSERT OR IGNORE INTO agents(owner,name,target,source) SELECT ?,?,?,? WHERE (SELECT count(*) FROM agents WHERE owner=?)<30 RETURNING id",
+      name.trim(),
+      target,
+      code,
+      owner,
+    ).first();
+    return a
+      ? json(a, 201)
+      : fail("Choose a unique name. Each account can store 30 agents.", 409);
+  }
+  if (path === "/api/runs") {
+    if (
+      !Number.isSafeInteger(body.agent) ||
+      !Number.isInteger(body.repeats) ||
+      body.repeats < 1 ||
+      body.repeats > 5
+    )
+      return fail("Invalid run");
+    const agent = await sql(
+      "SELECT source FROM agents WHERE owner=? AND id=?",
+      body.agent,
+    ).first();
+    if (!agent) return fail("Agent unavailable", 404);
+    await sql(
+      "UPDATE runs SET state='interrupted' WHERE owner=? AND state='running' AND started<?",
+      now - 120,
+    ).run();
+    const r = await sql(
+      `INSERT OR IGNORE INTO runs(owner,agent,state,repeats,started,suite)
+     SELECT ?,?,'running',?,?,? WHERE (SELECT count(*) FROM runs WHERE owner=?)<100
+     AND (SELECT count(*) FROM runs WHERE owner=? AND started>?)<10 RETURNING id`,
+      body.agent,
+      body.repeats,
+      now,
+      suite,
+      owner,
+      owner,
+      now - 60,
+    ).first();
+    return r
+      ? json({ id: r.id, source: agent.source }, 201)
+      : fail(
+          "One active run, ten starts per minute and 100 saved runs per account.",
+          429,
+        );
+  }
+  if (route && route[2]) {
+    const id = Number(route[1]);
+    const run = await sql(
+      "SELECT repeats FROM runs WHERE owner=? AND id=? AND state='running' AND started>=?",
+      id,
+      now - 120,
+    ).first();
+    if (!run) return fail("No active run", 404);
+    const state = { finish: "completed", cancel: "cancelled", fail: "failed" }[
+      route[2]
+    ];
+    let passed = 0,
+      records = [];
+    if (state === "completed") {
+      try {
+        if (
+          !Array.isArray(body.trials) ||
+          body.trials.length !== run.repeats * pack.length
+        )
+          throw Error();
+        records = body.trials.map((t, i) => {
+          const trial = grade("", t, i);
+          if (trial.verdict.result === "pass") passed++;
+          return { choices: trial.choices, ms: trial.elapsed_ms };
+        });
+      } catch {
+        return fail("Invalid trial evidence");
+      }
+    }
+    const result = await env.DB.prepare(
+      "UPDATE runs SET state=?,done=?,passed=?,reason=?,evidence=? WHERE owner=? AND id=? AND state='running' RETURNING id",
+    )
+      .bind(
+        state,
+        records.length,
+        passed,
+        state === "failed" ? "Policy error or resource limit" : null,
+        JSON.stringify(records),
+        owner,
+        id,
+      )
+      .first();
+    return result ? json(result) : fail("Run already closed", 409);
+  }
+  return fail("Unknown resource", 404);
+}
