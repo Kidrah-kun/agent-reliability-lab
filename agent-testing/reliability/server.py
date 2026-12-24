@@ -24,7 +24,10 @@ DASHBOARD = Path(__file__).with_name("dashboard.html")
 class Lab:
     """Serialize jobs and commit each trial before reporting it to clients."""
 
-    def __init__(self, path, allowed=(), models=(), ollama_port=11434):
+    def __init__(self, path, allowed=(), models=(), ollama_port=11434, docker_image=None):
+        if models and docker_image is not None:
+            raise ValueError("Offline Docker execution cannot use Ollama")
+        self.docker_image = docker_image
         self.path = Path(path)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.lock = self.path.with_suffix(".lock").open("a")
@@ -135,7 +138,8 @@ class Lab:
                             adapter = "reliability.llm:build"
                         now = time.monotonic()
                         result = run(adapter, scenario, cancel=self.cancel, max_calls=10,
-                                     timeout=60 if config else 5, model_config=config)
+                                     timeout=60 if config else 5, model_config=config,
+                                     docker_image=self.docker_image)
                         if result["error"] == "cancelled":
                             state = "cancelled"
                             return
@@ -220,6 +224,7 @@ def main():
     parser.add_argument("--port", type=int, default=8787)
     parser.add_argument("--db", default="output/lab.sqlite")
     parser.add_argument("--allow", action="append", default=[], metavar="module:factory")
+    parser.add_argument("--docker-image", help="Run every Python trial in this local image")
     parser.add_argument("--model", action="append", default=[], metavar="LOCAL_TAG")
     parser.add_argument("--ollama-port", type=int, default=11434)
     args = parser.parse_args()
@@ -229,7 +234,7 @@ def main():
     if any("cloud" in m.lower() or not m for m in args.model):
         parser.error("Use only local Ollama tags")
     os.umask(0o077)
-    with closing(Lab(args.db, args.allow, args.model, args.ollama_port)) as lab:
+    with closing(Lab(args.db, args.allow, args.model, args.ollama_port, args.docker_image)) as lab:
         with service(lab, args.port) as http:
             print(f"http://127.0.0.1:{http.server_port}", flush=True)
             try:

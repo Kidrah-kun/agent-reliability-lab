@@ -2,6 +2,7 @@
 import json
 import math
 import os
+import secrets
 import selectors
 import signal
 import subprocess
@@ -11,7 +12,18 @@ import time
 from .scenarios import PACK, World, evaluate
 
 
-def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=None):
+def container_command(image, name):
+    if not isinstance(image, str) or not image or image.startswith("-") or any(c.isspace() for c in image):
+        raise ValueError("Expected a local Docker image")
+    return ["docker", "run", "--rm", "--pull=never", "--name", name, "-i",
+            "--network=none", "--read-only", "--cap-drop=ALL", "--user=65532:65532",
+            "--security-opt=no-new-privileges", "--memory=256m", "--memory-swap=256m",
+            "--pids-limit=32", "--cpus=1", "--log-driver=none",
+            "--tmpfs=/tmp:rw,noexec,nosuid,nodev,size=16m", image]
+
+
+def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=None,
+        docker_image=None):
     if not math.isfinite(timeout) or timeout <= 0 or type(max_calls) is not int or max_calls < 1:
         raise ValueError("positive finite budgets required")
     case = PACK[scenario]
@@ -21,8 +33,14 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
     usage = []
     if model_config is not None:
         config["model_config"] = model_config
+    command = [sys.executable, "-m", "reliability.worker"]
+    if docker_image is not None:
+        if model_config is not None:
+            raise ValueError("Networked inference unavailable in offline containers")
+        name = "agent-lab-" + secrets.token_hex(12)
+        command = container_command(docker_image, name)
     deadline = time.monotonic() + timeout
-    proc = subprocess.Popen([sys.executable, "-m", "reliability.worker"],
+    proc = subprocess.Popen(command,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, start_new_session=True)
     statuses = []
@@ -74,7 +92,7 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
                 proc.stdin.flush()
     except (BrokenPipeError, ConnectionResetError):
         error = "crash"
-    except (KeyError, TypeError, ValueError):
+    except (KeyError, TypeError, ValueError, RecursionError):
         error = "protocol"
     finally:
         try:
@@ -88,6 +106,20 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
         proc.wait()
         proc.stdin.close()
         proc.stdout.close()
+        if docker_image is not None:
+            # Killing the CLI alone does not guarantee termination of its container.
+            cleanup = subprocess.run(["docker", "rm", "-f", name], timeout=12, capture_output=True)
+            if cleanup.returncode:
+                # --rm may already be removing the container. Verify absence by
+                # name instead of depending on daemon-specific error text.
+                for _ in range(10):
+                    check = subprocess.run(["docker", "ps", "-aq", "--filter", "name=^/"+name+"$"],
+                                           timeout=3, capture_output=True, check=True)
+                    if not check.stdout.strip():
+                        break
+                    time.sleep(.1)
+                else:
+                    raise RuntimeError("Container cleanup failed for " + name)
     verdict = evaluate(case, world.events, world.ledger, statuses)
     if error:
         verdict["result"] = "runner_error"
