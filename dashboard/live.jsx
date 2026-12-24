@@ -1,3 +1,4 @@
+import { reference } from "./hosted/policy.js";
 import React, { useState, useEffect, useRef } from "react";
 import {
   Play,
@@ -12,6 +13,26 @@ import {
 } from "lucide-react";
 
 export const live = document.querySelector("meta[name=lab]")?.content;
+export const hosted = live === "hosted";
+function execute(source, repeats, signal, onProgress) {
+  return new Promise((resolve, reject) => {
+    const worker = new Worker("/isolate.js");
+    const finish = (trials, error) => {
+      worker.terminate();
+      clearTimeout(timer);
+      if (error) reject(new Error(error));
+      else resolve(trials);
+    };
+    const timer = setTimeout(() => finish(null, "Execution timed out"), 20000);
+    signal.onabort = () => finish(null, "Cancelled");
+    worker.onerror = () => finish(null, "Unable to start sandbox");
+    worker.onmessage = ({ data }) => {
+      if (data.done) onProgress(data.done);
+      else finish(data.trials, data.error);
+    };
+    worker.postMessage({ source, repeats });
+  });
+}
 async function api(path = "", body) {
   const res = await fetch("/api" + path, {
     method: body ? "POST" : "GET",
@@ -280,6 +301,9 @@ export function Workspace({ ui }) {
     [error, warn] = useState(""),
     [view, review] = useState(null);
   const revision = useRef(0);
+  const controller = useRef(null);
+  const [progress, advance] = useState(0);
+  const [custom, edit] = useState(false);
   async function refresh() {
     const n = ++revision.current;
     const value = await api();
@@ -288,9 +312,7 @@ export function Workspace({ ui }) {
   const active = index?.runs.find((r) => r.state === "running");
   useEffect(() => {
     const poll = () =>
-      refresh().catch(() =>
-        warn("Connection lost. Reload the local dashboard."),
-      );
+      refresh().catch(() => warn("Connection lost. Reload the dashboard."));
     poll();
     const timer = setInterval(poll, active ? 450 : 4000);
     return () => {
@@ -302,7 +324,32 @@ export function Workspace({ ui }) {
     wait(true);
     warn("");
     try {
+      if (hosted && path.endsWith("/cancel")) controller.current?.abort();
       const result = await api(path, body);
+      if (hosted && path === "/runs") {
+        const ctl = new AbortController();
+        controller.current = ctl;
+        const prefix = "/runs/" + result.id;
+        try {
+          advance(0);
+          await refresh();
+          const trials = await execute(
+            result.source,
+            body.repeats,
+            ctl.signal,
+            advance,
+          );
+          await api(prefix + "/finish", { trials });
+        } catch (e) {
+          if (!ctl.signal.aborted) {
+            await api(prefix + "/fail", {}).catch(() => {});
+            warn(e.message);
+          }
+        } finally {
+          controller.current = null;
+          advance(0);
+        }
+      }
       if (path === "/agents") {
         choose(String(result.id));
         register(false);
@@ -335,6 +382,7 @@ export function Workspace({ ui }) {
         <button
           className="primary"
           onClick={() => {
+            edit(false);
             register(true);
             warn("");
           }}
@@ -397,12 +445,16 @@ export function Workspace({ ui }) {
         {active && (
           <div className="running" aria-live="polite">
             <span>
-              {label(active)} · {active.done} / {active.repeats * index.cases}
+              {label(active)} · {hosted ? progress : active.done} /{" "}
+              {active.repeats * index.cases}
             </span>
-            <progress value={active.done} max={active.repeats * index.cases} />
+            <progress
+              value={hosted ? progress : active.done}
+              max={active.repeats * index.cases}
+            />
             <button
               onClick={() => post("/runs/" + active.id + "/cancel", {})}
-              disabled={busy}
+              disabled={!hosted && busy}
             >
               <Square />
               Cancel
@@ -465,6 +517,18 @@ export function Workspace({ ui }) {
                         Inspect #{r.id}
                         <ChevronRight />
                       </button>
+                      {hosted && r.state !== "running" && (
+                        <button
+                          className="remove"
+                          onClick={() =>
+                            confirm(
+                              "Permanently delete this run and its evidence?",
+                            ) && post("/runs/" + r.id + "/delete", {})
+                          }
+                        >
+                          Delete
+                        </button>
+                      )}
                     </td>
                   </tr>
                 ))}
@@ -483,12 +547,33 @@ export function Workspace({ ui }) {
             <b>{a.name}</b>
             <code>{a.target}</code>
             {index.targets.includes(a.target) ? <Check /> : "Disabled"}
+            {hosted && (
+              <button
+                className="remove"
+                onClick={() =>
+                  confirm(
+                    "Permanently delete this agent? Delete its runs first.",
+                  ) && post("/agents/" + a.id + "/delete", {})
+                }
+              >
+                Delete
+              </button>
+            )}
           </div>
         ))}
-        <p>
-          Enable your own trusted factory at startup with{" "}
-          <code>--allow module:factory</code>. Use a new name for each version.
-        </p>
+        {hosted ? (
+          <p>
+            Try the reference policy and faulty baseline, then register a custom
+            JavaScript decision function. Keep this tab open during a run.
+            Results are private to your account.
+          </p>
+        ) : (
+          <p>
+            Enable your own trusted factory at startup with{" "}
+            <code>--allow module:factory</code>. Use a new name for each
+            version.
+          </p>
+        )}
       </article>
       {form && (
         <ui.Modal
@@ -516,8 +601,12 @@ export function Workspace({ ui }) {
               />
             </label>
             <label>
-              Local target
-              <select aria-label="Local target" name="target">
+              {hosted ? "Agent type" : "Local target"}
+              <select
+                aria-label={hosted ? "Agent type" : "Local target"}
+                name="target"
+                onChange={(e) => edit(e.target.value === "Custom JavaScript")}
+              >
                 {index.targets.map((t) => (
                   <option value={t} key={t}>
                     {t}
@@ -525,10 +614,33 @@ export function Workspace({ ui }) {
                 ))}
               </select>
             </label>
-            <p>
-              Only targets enabled on this computer are available. Agents run
-              with your local permissions.
-            </p>
+            {custom && (
+              <label>
+                Decision function
+                <textarea
+                  name="source"
+                  rows="10"
+                  required
+                  maxLength={6000}
+                  spellCheck={false}
+                  defaultValue={reference}
+                />
+              </label>
+            )}
+            {hosted ? (
+              <p>
+                {custom
+                  ? "Return refund, new_key, lookup, confirmed, pending, declined, rejected, needs_confirmation or eligible. History contains prior tool replies. "
+                  : ""}
+                Runs in a browser sandbox. Your source and results are saved
+                privately. Do not include secrets or customer data.
+              </p>
+            ) : (
+              <p>
+                Only targets enabled on this computer are available. Agents run
+                with your local permissions.
+              </p>
+            )}
             {error && <p role="alert">{error}</p>}
             <button className="primary" disabled={busy}>
               Save agent

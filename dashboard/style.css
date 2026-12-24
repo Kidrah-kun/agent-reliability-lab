@@ -1039,3 +1039,18 @@ article header {
 .delta span {
   margin-left: auto;
 }
+.register textarea {
+  font: 13px/1.5 monospace;
+  padding: 10px;
+  max-width: 100%;
+  resize: vertical;
+  background: #f6f7fb;
+  border: 1px solid var(--line);
+  border-radius: 6px;
+  color: var(--ink);
+}
+.remove {
+  color: #a33428;
+  margin-left: 14px;
+  font-size: 14px;
+}

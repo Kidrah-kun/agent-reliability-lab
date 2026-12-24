@@ -1,4 +1,4 @@
-import { live, Workspace } from "./live.jsx";
+import { hosted, live, Workspace } from "./live.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -694,21 +694,35 @@ function App() {
             <Settings2 />
             {live ? "Archive details" : "Run details"}
           </button>
-          <a
-            href="https://github.com/Kidrah-kun/agent-reliability-lab"
-            target="_blank"
-            rel="noreferrer"
-          >
-            <BookOpen />
-            Repository
-            <ArrowUpRight />
-          </a>
+          {hosted ? (
+            <a href="/signout-with-chatgpt?return_to=%2F" target="_top">
+              Sign out
+            </a>
+          ) : (
+            <a
+              href="https://github.com/Kidrah-kun/agent-reliability-lab"
+              target="_blank"
+              rel="noreferrer"
+            >
+              <BookOpen />
+              Repository
+              <ArrowUpRight />
+            </a>
+          )}
           <div className="local">
             <Cpu />
             <div>
-              {page === 5 ? "Local runner" : "Local inference"}
+              {page === 5
+                ? hosted
+                  ? "Private workspace"
+                  : "Local runner"
+                : "Local inference"}
               <small>
-                {page === 5 ? "Python · SQLite" : "Ollama " + settings.ollama}
+                {page === 5
+                  ? hosted
+                    ? "QuickJS · WebAssembly"
+                    : "Python · SQLite"
+                  : "Ollama " + settings.ollama}
               </small>
             </div>
           </div>
