@@ -1,12 +1,16 @@
 # Agent Reliability Lab
 
+**[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)
+
+Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. The hosted pilot runs JavaScript in browser WebAssembly workers. Python and Ollama stay on your machine.
+
 **Can an agent recover from a lost receipt without refunding a customer twice?**
 
 A local Python SDK for testing trusted support agents against synthetic refund failures. Test one adapter or compare two versions, inspect actual ledger effects, and export JSON, HTML, Markdown and JUnit XML.
 
 [Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
-## Run benchmarks in your browser
+## Run a local Python workspace
 
 ~~~sh
 cd agent-testing

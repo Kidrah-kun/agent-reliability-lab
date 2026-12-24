@@ -30,3 +30,9 @@ A violation can mask a coverage gap in the overall verdict. Read the separate fa
 ## Live workspace verification · SDK 0.5.0
 
 A local browser test registered a faulty baseline and the bundled pilot adapter. Each ran the 12-case pack once. The pilot passed all 12 against the baseline's single pass. Paired evidence showed 11 improvements and zero regressions. A separate installed-wheel check ran Qwen 2.5 1.5B locally with one repeat, yielding 1/12 passed, 11 violations, zero trials with tools, 3,374 input tokens and 112 output tokens. No hosted API calls were made. These checks are separate from the frozen 120-trial comparison and are not customer adoption evidence.
+
+## Hosted pilot and Docker checks · 2026-12-24
+
+The local Python suite passed 33/33 tests with Docker enabled, including timeout cleanup. The separate container comparison passed 12/12 for the pilot adapter and 1/12 for the intentionally faulty baseline. No matching containers remained after the comparison. The offline and local Chrome suites passed. Hosted-build tests used two simulated identities, exercised cross-account denial and deletion, and verified the custom policy sandbox, an infinite loop, invalid evidence rejection, and paired comparison.
+
+The managed deployment succeeded. Verified public page HTTP 200, authentication handoff 302, anonymous API 401 and the live agents and runs tables. A real two-account sign-in trial, traffic/load testing and recovery drills have not been performed.

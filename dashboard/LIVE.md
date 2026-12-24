@@ -52,3 +52,17 @@ Select ollama:qwen2.5:1.5b when registering. The default Ollama port is 11434. O
 ## Verification
 
 From agent-testing/ run sh verify.sh. From dashboard/ run npm ci and npm test with Chrome installed. The browser tests create a disposable database, exercise the UI and then remove only their temporary workspace. They do not require Ollama or paid credentials.
+
+## Isolated Python trials with Docker
+
+From agent-testing/ with Docker running, build the bundled workers and start a separate local workspace.
+
+~~~sh
+docker build -t agent-lab:isolated .
+AGENT_LAB_TEST_IMAGE=agent-lab:isolated sh verify.sh
+python3 -m reliability.server --port 8790 --db output/isolated.sqlite --allow examples.pilot_agent:build --docker-image agent-lab:isolated
+~~~
+
+The SDK also accepts docker_image="agent-lab:isolated" in reliability.sdk.run. The parent retains the ledger and sends the synthetic request over standard input. The CLI starts a fresh non-root container with no network, host mounts or forwarded credentials. It drops capabilities, sets no-new-privileges, restricts the root filesystem to read-only and caps memory, CPU, process count and temporary storage. Container launch and cleanup failures do not cause fallback to host Python. The tag must already exist. Prefer a locally verified image digest for repeatable releases.
+
+Build your own factory into a reviewed image with the worker module and required dependencies. Do not bake credentials into the image. Docker mode cannot use the networked Ollama adapter. Without --docker-image the local service still uses trusted host subprocesses. Never expose the Docker socket or local workspace to other users. Container boundaries share a kernel and do not justify arbitrary public code uploads.
