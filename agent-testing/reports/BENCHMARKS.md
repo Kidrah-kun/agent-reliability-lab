@@ -82,3 +82,17 @@ Outstanding release checks include independent real accounts, provider-backed sm
 [Five-suite report, control traces and model evidence](domains/README.md). The reference passed 40/40 and observed all 15 scheduled faults. Native, browser and Docker results agreed on 80 controls. Across 400 Qwen trials, 66 passed, 334 violated policy and none had runner errors. Only 75/150 scheduled faults were exercised. The five new suites use synthetic operations with fixed arguments.
 
 Local Docker-enabled verification passed 44/44 tests including regrading the new trial archives and regenerating their summaries. B1–B4 stayed green. A clean installed wheel passed all five domain packs. Offline, local and simulated hosted browser checks covered suite switching, comparisons, trial evidence, private results and custom case selection. The original refund archive stays separate.
+
+## Phase 4 · Developer workflows · 2026-12-25
+
+[Developer guide](../../dashboard/hosted/DEVELOPERS.md) · [Release CI](https://github.com/Kidrah-kun/agent-reliability-lab/actions/runs/51777699263) · [Public API](https://agent-reliability-lab.melodicmorel64.chatgpt.site/docs)
+
+| Check | Observed result |
+| --- | --- |
+| Local runner | 46/46 tests with Docker enabled. B1–B4 passed, including 1,200 trials without drift, 104 workers reaped, 12/12 critical defects and 8/8 scheduled faults. Clean wheel passed the healthy case pack and caught the injected after-commit regression. |
+| GitHub | Six main-branch jobs passed. The temporary [PR #1](https://github.com/Kidrah-kun/agent-reliability-lab/pull/1) compared two Docker images across 52 synthetic cases. The [intentional regression](https://github.com/Kidrah-kun/agent-reliability-lab/actions/runs/51777730054) failed the comparison, reporting 51/52 and after. The [reverted branch](https://github.com/Kidrah-kun/agent-reliability-lab/actions/runs/51777925807) passed 52/52. The bot updated comment 8064698676 in place. PR closed without merging. |
+| Browser and API harness | Offline, local and hosted Chrome checks passed. Simulated accounts exercised API reads and built-in runs on all six suites, scope denial, cross-account checks, key expiry and revocation, summary redaction and link rotation. |
+| Scheduling | Two concurrent dispatches claimed one deliberately overdue job once and advanced its next due time. The job replayed eight email cases. A [manual GitHub dispatch](https://github.com/Kidrah-kun/agent-reliability-lab/actions/runs/51777955699) authenticated against the public deployment. |
+| Deployment | Health returned version 0.8.0. Public landing, docs and OpenAPI 3.1.0 were accessible. The sign-in route redirected and anonymous access to the workspace, management, developer endpoints and dispatch trigger returned 401. The managed database listed developer_keys, shared_reports and schedules alongside the three existing tables. |
+
+This release retained the 520 recorded model trials. API and scheduler tests used built-in synthetic policies. Live signed-in account separation, a positive production developer-key request, a live shared report and an unattended user schedule reaching its due time remain unverified. No new pilot or adoption evidence was collected.

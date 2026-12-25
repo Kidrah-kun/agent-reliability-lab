@@ -2,7 +2,11 @@
 
 **[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)
 
-Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. The hosted pilot runs JavaScript in browser WebAssembly workers. Run Python locally or through the private GitHub Actions workflow. Ollama runs locally.
+**[Developer workflows](dashboard/hosted/DEVELOPERS.md)** · [Public API](https://agent-reliability-lab.melodicmorel64.chatgpt.site/docs) · [OpenAPI JSON](https://agent-reliability-lab.melodicmorel64.chatgpt.site/openapi.json)
+
+Version 0.8 adds a first-run guide, expiring report links, scoped developer keys and daily or weekly benchmarks for built-in policies. GitHub compares the PR and base pilot adapters on all 52 scenarios and updates a single evidence comment on eligible PRs.
+
+Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. Interactive JavaScript runs in browser WebAssembly workers. The API and scheduler execute only compiled built-in policies. Run Python locally or through the private GitHub Actions workflow. Ollama runs locally.
 
 **[Phase 3 suites and results](agent-testing/reports/domains/README.md)** · 52 scenarios across refunds, e-commerce, customer support, calendar, email and database workflows. Inspect 520 recorded Qwen trials or run your own policy.
 
