@@ -1,5 +1,7 @@
 # AI agent testing platform
 
+**Phase 6.** The public dashboard supports an outbound Python worker and bounded action replay. See [milestone evidence](reports/WORKERS.md). Measure independent onboarding next. The ten-minute target remains unverified.
+
 **Phase 5 decision.** The hosted pilot is live. Validate the local refund workflow on independent branches before extending paid hosting. See [market evidence](reports/MARKET.md) and [decision gates](VALIDATION.md#phase-5-field-protocol).
 
 ## 1. Who needs this and why

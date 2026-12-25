@@ -1,5 +1,7 @@
 # Local acceptance report · 2026-12-24
 
+[Phase 6 worker report](WORKERS.md) · Local Python reference passed all 52 scenarios against the hosted service implementation. The historical baselines below remain unchanged.
+
 [Phase 5 market and competitor report](MARKET.md) · Five synthetic controls compared across five approaches. External adoption and pricing remain unverified.
 
 SDK 0.4.0, macOS, Python 3.14.7. All 24 unit and integration tests passed. Reproduce with `sh verify.sh` from agent-testing/. These are scripted checks, not estimates of production accuracy.

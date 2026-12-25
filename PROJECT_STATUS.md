@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-25 · SDK 0.8.0 · Hosted pilot deployed · Phase 5 discovery · M5 pilot-ready · Awaiting two independent teams**
+**Last checked 2026-12-25 · Hosted + worker 0.9.0 · Offline SDK 0.8.0 · Phase 6 pilot deployed · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -64,6 +64,9 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 | M7 · Shared product | Conditional | Only after commercial validation. Start with shared sanitized reports and policy review. Separate threat model before hosted execution | Deferred |
 
 ### Next work queue in order
+
+- [x] **Phase 6 M6.1–M6.9** [Local worker and onboarding](worker/README.md), [verification and limitations](agent-testing/reports/WORKERS.md).
+- [ ] **M6.10 external acceptance** Observe first independent integrations and record setup time, missed findings and reviewer decisions. Outreach belongs to the user. Do not draft or send emails.
 
 - [x] **M2.1** Define a versioned trial envelope with run ID, immutable resolved case including fault phase, policy and schema version, fixture digest, agent label, limits, initial state, ordered events, final ledger and status. Keep volatile metadata out of deterministic comparisons. Add a before-commit round trip test.
 - [x] **M2.2** Validate input types, IDs, amounts, owner, fault config, limits and supported policy. Reject unsupported options explicitly. Split actor-visible input from hidden rules. Distinguish timeout, rejection and receipt in the tool interface.
@@ -152,3 +155,5 @@ For each future session append date, changes, checks and measurements, remaining
 **2026-12-25 — Phase 4.** Published version 0.8.0 on the existing public site with additive D1 migration 0002. GitHub and Sites share a dedicated dispatcher credential. Hourly Actions checks are enabled. Users opt in to daily or weekly built-in benchmarks. [Verification evidence](agent-testing/reports/BENCHMARKS.md) covers Docker-enabled sh verify.sh (46/46), installed pilot_smoke.py, npm test, npm run test:hosted, live health, public docs, unauthorized access, manual scheduler dispatch and closed PR #1. The seeded defect reduced 52/52 to 51/52 and the same comment returned to 52/52 after the fix. No test code from the PR was merged. Next perform signed-in acceptance using separate live accounts, including a key-backed run, report revocation and a real scheduled occurrence. M5 and B5–B6 still need external evidence.
 
 **2026-12-25 — Phase 5 discovery.** Reviewed public workflow, pricing and evaluation sources. From agent-testing/ ran python -m pytest -q market/comparison/controls.py in a temporary Python 3.12 environment (20 passed). Ran ancha --local run --on local -n 1 for each of five strategies twice, including a clean rerun with the repository scene. Initial checks accepted premature confirmation. Regraded with check_trace.py, which rejected it and preserved the other four decisions. See the [reproduction guide](agent-testing/market/comparison/README.md). All approaches can handle these inputs with suitable rules. python3 -m unittest discover -s tests -q ran 46 checks, 45 passed and the opt-in Docker image test skipped. No evidence yet of developer time saved. No outreach, external trials, purchase decisions, deployment or production traffic. B5/B6 remain open. Next step is approval for the first six discovery invitations.
+
+**2026-12-25 — Phase 6.** Added the public Python connector, worker credentials, authenticated outbound polling, dashboard job controls and traces, six suites, custom named writes and adapters for three frameworks. Sites version 5 deployed with 0003_workers.sql. Ran python3 worker/smoke.py, Docker-enabled sh verify.sh (46/46), npm test, npm run test:hosted and the optional three-environment hosted harness (52/52 reference controls, unsafe behavior detected, three framework booking recoveries passed). Public health, documentation, anonymous 401 responses and SHA-256-pinned pip installation verified. See [worker report](agent-testing/reports/WORKERS.md). No external team, signed-in live run or paid inference was used. Next, time a signed-in pilot on a developer-owned branch. User handles outreach. Keep B5/B6 and external M6.10 open.

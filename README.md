@@ -1,5 +1,7 @@
 # Agent Reliability Lab
 
+**[Connect a local Python agent](worker/README.md)** · [Phase 6 verification](agent-testing/reports/WORKERS.md) · Sign in, open Benchmarks → Local agents, create a worker key and start a trusted local adapter. The public worker wheel is version 0.9.0. The separate offline SDK remains 0.8.0.
+
 [Phase 5 market and competitor report](agent-testing/reports/MARKET.md) · Five synthetic controls compared across five approaches. External adoption and pricing remain unverified.
 
 **[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)

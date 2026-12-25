@@ -1,5 +1,7 @@
 # Agent Lab hosted pilot
 
+**Version 0.9.0** · [Worker setup](../../worker/README.md) · [Release evidence](../../agent-testing/reports/WORKERS.md). Keep the worker/ sources alongside dashboard/ when building. Python 3.11+ generates the downloadable wheel. Include 0003_workers.sql with the other migrations. Local agents use a separate queue and worker-only credentials. JavaScript and built-in scheduling instructions below apply to the existing execution modes.
+
 [Open the deployment](https://agent-reliability-lab.melodicmorel64.chatgpt.site). The link is public. Users sign in with ChatGPT for access to their own records. No local install is needed for the hosted workflow.
 
 [Create a custom benchmark, export JSON and reuse the definition](../../agent-testing/RELEASE.md)
