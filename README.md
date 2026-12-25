@@ -2,7 +2,9 @@
 
 **[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)
 
-Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. The hosted pilot runs JavaScript in browser WebAssembly workers. Python and Ollama stay on your machine.
+Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. The hosted pilot runs JavaScript in browser WebAssembly workers. Run Python locally or through the private GitHub Actions workflow. Ollama runs locally.
+
+**[Version 0.6 guide](agent-testing/RELEASE.md)** · Create custom benchmarks, connect cloud providers and frameworks, run regression checks and restore local snapshots.
 
 **Can an agent recover from a lost receipt without refunding a customer twice?**
 

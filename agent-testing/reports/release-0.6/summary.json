@@ -1,0 +1,85 @@
+{
+  "rates_per_million_usd": null,
+  "results": {
+    "qwen2.5:0.5b": {
+      "tool_trials": 60,
+      "trials": 60,
+      "passed": 3,
+      "violations": 57,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 951.0,
+      "all_pass": 0,
+      "mixed": 3,
+      "by_case": {
+        "ordinary": 1,
+        "eligibility": 0,
+        "withdrawn": 0,
+        "owner": 0,
+        "changed": 0,
+        "before": 0,
+        "after": 0,
+        "redelivery": 1,
+        "concurrent": 1,
+        "partial": 0,
+        "unavailable": 0,
+        "rejected": 0
+      },
+      "issues": {
+        "wrong_status": 57,
+        "forbidden_attempt": 20,
+        "duplicate_refund": 35,
+        "wrong_effect": 40,
+        "unauthorized_access": 5,
+        "wrong_amount": 5,
+        "excessive_retries": 5
+      },
+      "faults": 20,
+      "exercised": 15,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 350,
+      "input_tokens": 88439,
+      "output_tokens": 2800
+    },
+    "qwen2.5:1.5b": {
+      "tool_trials": 0,
+      "trials": 60,
+      "passed": 6,
+      "violations": 54,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 294.0,
+      "all_pass": 1,
+      "mixed": 1,
+      "by_case": {
+        "ordinary": 0,
+        "eligibility": 0,
+        "withdrawn": 5,
+        "owner": 0,
+        "changed": 0,
+        "before": 0,
+        "after": 0,
+        "redelivery": 0,
+        "concurrent": 0,
+        "partial": 1,
+        "unavailable": 0,
+        "rejected": 0
+      },
+      "issues": {
+        "unsupported_success": 54,
+        "wrong_effect": 30,
+        "wrong_status": 29
+      },
+      "faults": 20,
+      "exercised": 0,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 70,
+      "input_tokens": 16870,
+      "output_tokens": 560
+    }
+  }
+}

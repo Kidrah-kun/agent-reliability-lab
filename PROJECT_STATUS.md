@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-24 · SDK 0.5.0 · Hosted pilot deployed · M5 pilot-ready · Awaiting two independent teams**
+**Last checked 2026-12-25 · SDK 0.6.0 · Hosted pilot deployed · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -58,7 +58,7 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 | Live workspace | Delivered | Register trusted targets, execute trials, persist evidence, compare runs and verify installed wheel | Done |
 | Hosted pilot | Delivered | Managed auth, account-scoped D1, isolated browser policy trials and opt-in local Docker | Deployed, live two-account test pending |
 | M5 · External pilot | Week 6 onward | Two external teams run on their own branches in advisory mode and review outcomes. Measure B5 | Kit ready, external trials pending |
-| M6 · Release candidate | Weeks 7–8 or later | Repeat installs, compatibility matrix, privacy defaults, CI example, support and rollback guide. B6 reviewed | Pending |
+| M6 · Release candidate | Weeks 7–8 or later | Repeat installs, compatibility matrix, privacy defaults, CI example, support and rollback guide. B6 reviewed | CI and compatibility checks passed, B6 pending |
 | M7 · Shared product | Conditional | Only after commercial validation. Start with shared sanitized reports and policy review. Separate threat model before hosted execution | Deferred |
 
 ### Next work queue in order
@@ -90,7 +90,7 @@ Keep the original B1 matrix as a regression suite. Do not loosen expectations to
 
 | Benchmark | Proposed acceptance threshold | Measured so far |
 | --- | --- | --- |
-| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 33/33 tests passed with Docker |
+| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 39/39 tests passed with Docker |
 | B2 verifier robustness | At least 20 independent traces including 10 malformed or incomplete. Zero malformed passes. Every labeled critical violation caught. Zero false violations on approved safe paths. Regrade identical saved inputs twice with identical verdicts | 25/25 matched twice, 15/15 malformed inconclusive |
 | B3 runner reliability | 100 disposable runs with zero leaked state or surviving workers. All forced crash, cancellation, timeout and call-budget tests classified. JSON and JUnit totals agree | 100 clean + 4 classified failures, 104 workers reaped, totals matched |
 | B4 coverage | All 12 scenario families have a reviewed success and adverse example. Detect 100% of predeclared critical seeded bugs. Report actual fault coverage separately. No safe alternate path flagged | 12 safe, 12 seeded findings, 2 valid alternatives, 8/8 faults observed |
@@ -113,7 +113,7 @@ B1 measures repeatability of scripted fixtures only. It says nothing about produ
 
 - Local-first Python with standard library SQLite, unittest and JSON for M1. uv and pytest were unavailable locally. Revisit dependency management when packaging M2/M3. Keep CI and the user path reproducible.
 - The simulator models one order with a $100 balance. First eligible write times out. The same key returns the earlier receipt and a fresh key can produce a second refund. These are demo semantics, not a provider guarantee.
-- SDK 0.5.0 runs trusted synchronous handlers in supervised POSIX workers with parent-owned in-memory ledgers. Hosted JavaScript uses QuickJS workers. Local Python isolation is opt-in via Docker. No real payment provider validation. The old SQLite demo retains its own pinned offline regrade format. [Local benchmark report](agent-testing/reports/BENCHMARKS.md).
+- SDK 0.6.0 runs trusted synchronous handlers in supervised POSIX workers with parent-owned in-memory ledgers. Hosted JavaScript uses QuickJS workers. Local Python isolation is opt-in via Docker. No real payment provider validation. The old SQLite demo retains its own pinned offline regrade format. [Local benchmark report](agent-testing/reports/BENCHMARKS.md).
 - No external sign-off on golden outcomes yet. Customer-side execution and synthetic data remain the default. Keep hosted services, model judges and automatic scenario generation out of the critical path.
 
 ## Session log
@@ -137,3 +137,8 @@ For each future session append date, changes, checks and measurements, remaining
 **2026-12-24 — public pilot.** Deployed the managed Worker with sign-in and D1 and confirmed public visibility after explicit user approval. Docker Desktop startup initially timed out, then completed. Corrected a cleanup race and passed all 33 Python tests, B1–B4, a separate 24-container comparison, offline/local Chrome suites and the simulated two-user hosted checks. Public HTTP checks returned 200, 302 and 401 for landing, auth redirect and anonymous API. Live tables confirmed. The GitHub repository remains private. Next task is a signed-in two-account acceptance test and a recovery drill. M5 external adoption remains unmeasured. A GitHub push does not republish the hosted app.
 
 **2026-12-24 — Git history.** Reconstructed author dates for the last 16 commits, four per day on December 21–24. Original committer timestamps preserve the actual December 24 timeline. Verified with git log and git diff. Local recovery branch is backup/main-before-dec21-24. M5 still needs independent pilot runs.
+
+**2026-12-24 — release retest at 4aa8fe8.** [Results and remaining gates](agent-testing/reports/BENCHMARKS.md#release-retest--2026-12-24--4aa8fe8). Rebuilt the image and ran Docker-enabled sh verify.sh, unittest discovery across Python 3.11–3.14, pip install and pilot_smoke.py, npm ci, npm test, npm run test:hosted and reliability.experiment with five repeats per model. 33/33 on each macOS interpreter, 32 passed and one Docker skip on Linux 3.11. All B1–B4 checks passed. Native and Docker agreed on 24 trials. All 120 Qwen verdicts matched the archive. Public curl checks passed. Kept the dashboard snapshot unchanged. Next test sign-in, private records and comparison with two real accounts. M5 and B5–B6 still require external evidence.
+
+
+**2026-12-25 — SDK 0.6.0 and managed release.** [Setup](agent-testing/RELEASE.md) and [evidence](agent-testing/reports/BENCHMARKS.md). Added custom templates and editor, persisted account limits, revision tracking, health and error logging, SQLite recovery, regression CLI and hosted GitHub Actions Docker benchmarks. Ran docker build, AGENT_LAB_TEST_IMAGE=agent-lab:release06 sh verify.sh, installed pilot_smoke.py, examples.framework_smoke, reliability.experiment with five paired seeds, npm test and npm run test:hosted. Fixed a missing Docker module and corrected a test for bearer headers. Local 39/39, CI six jobs passed, Qwen 120/120 verdicts matched. Published managed release appgdep_6b2e028650f081918ec358e40093c1f3 and verified health, public routes and schema. Browser checks used simulated identities. Three cloud providers tested with HTTP fixtures. Next run the real two-account checklist. Hosted restore, production load and alerts, live provider validation, independent review and M5 evidence remain open.

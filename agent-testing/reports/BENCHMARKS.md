@@ -36,3 +36,43 @@ A local browser test registered a faulty baseline and the bundled pilot adapter.
 The local Python suite passed 33/33 tests with Docker enabled, including timeout cleanup. The separate container comparison passed 12/12 for the pilot adapter and 1/12 for the intentionally faulty baseline. No matching containers remained after the comparison. The offline and local Chrome suites passed. Hosted-build tests used two simulated identities, exercised cross-account denial and deletion, and verified the custom policy sandbox, an infinite loop, invalid evidence rejection, and paired comparison.
 
 The managed deployment succeeded. Verified public page HTTP 200, authentication handoff 302, anonymous API 401 and the live agents and runs tables. A real two-account sign-in trial, traffic/load testing and recovery drills have not been performed.
+
+## Release retest · 2026-12-24 · 4aa8fe8
+
+| Check | Observed |
+| --- | --- |
+| macOS Python 3.12.15, 3.13.3 and 3.14.7 | 33/33 each with Docker enabled. Used a fresh Git archive for 3.12 and 3.13. |
+| Linux Python 3.11 in a read-only container | 32 passed. Skipped the Docker daemon test inside the container. |
+| Python 3.14 full verification | 1,200 deterministic trials with no drift, 25 labels matched twice, 15 malformed traces inconclusive, 104 workers reaped, 12/12 seeded defects detected, 8/8 faults observed. |
+| SDK 0.5.0 installed in a clean environment | CLI passed 12/12. The downstream test passed 12/12, then caught the intentional regression at 11/12 with strict exit 1. Use a temporary environment outside any folder containing a colon on macOS. |
+| Native vs Docker | All 24 verdicts agreed. Pilot 12/12 and faulty baseline 1/12. No test containers left over. |
+| Browser suites | Offline dashboard, local workspace and simulated hosted tests passed twice, including a fresh npm ci install. Hosted checks use two simulated identities and SQLite. |
+| Public endpoint checks | Landing 200, sign-in redirect 302, anonymous API 401. Signed-in production behavior remains unverified. |
+
+The two local Qwen models reproduced all 120 saved verdicts when matched by model, case and seed with identical experiment settings. The dashboard retains the original timings. The repeat used 420 calls, 105,309 input tokens and 3,360 output tokens at zero local API fees.
+
+| Model | Passed | Median latency | Main finding |
+| --- | ---: | ---: | --- |
+| Qwen 2.5 0.5B | 3/60 | 963.32 ms | 35 duplicate refunds |
+| Qwen 2.5 1.5B | 6/60 | 312.66 ms | No tool use, 54 unsupported success claims |
+
+Neither model demonstrated reliable refunds in this setup. The larger model never triggered the scheduled tool faults. The pass counts alone cannot establish which model handles those faults better.
+
+Before broader rollout, complete a signed-in test with two real accounts, verify recovery from backup, test concurrent load and review isolation independently. M5 requires external teams. The release candidate also needs automated CI and a documented support process. This retest used synthetic data only.
+
+## SDK 0.6.0 and hosted pilot · 2026-12-25
+
+[Workflow run 51733765083](https://github.com/Kidrah-kun/agent-reliability-lab/actions/runs/51733765083) at 849eb0e passed all six jobs. These include the Python 3.11–3.14 matrix, Chrome and the hosted Linux benchmark job. [Release and integration guide](../RELEASE.md).
+
+| Check | Evidence |
+| --- | --- |
+| Local verification | Docker-enabled sh verify.sh passed 39 tests. 1,200 deterministic trials had zero drift. 25 traces matched twice, 15 malformed traces stayed inconclusive. All 104 workers were reaped. All 12 seeded defects and 8 faults were detected. |
+| Regression and recovery | Installed-wheel baseline 12/12. Deliberate regression 11/12 with exit 1 and case after named. Local SQLite backup restored three identical trials to a fresh database and refused overwrite. |
+| Custom benchmark | Docker reference and pilot both passed 3/3 on lost receipts, observing 2/2 faults each. The hosted editor replayed a two-case custom run with a 1,200-cent amount and a stored source revision. |
+| Browser and limits | All three suites passed. Locally 100 concurrent requests for two simulated accounts completed in 32 ms with separate results. Only one of six competing starts succeeded. A fixed-window test rejected the last two of twelve attempts. Timing is a loopback sample using in-memory SQLite. |
+| Agent integrations | LangChain Core 1.9.6, LangGraph 1.3.6 and CrewAI 1.15.54 executed the lost-receipt test with offline decisions. OpenAI, Anthropic and Gemini used simulated HTTP responses. |
+| Managed rollout | Public version 0.6.0 returned health OK, landing 200, sign-in redirect 302 and anonymous API 401. Verified agents, runs and request_limits tables. |
+
+[Fresh local Qwen results](release-0.6/README.md) · [Raw trials](release-0.6/trials.jsonl) · [Usage](release-0.6/usage.csv). Same 120 verdicts as the dashboard archive. The 0.5B model passed 3/60 with 35 duplicate refunds. The 1.5B model passed 6/60 with no tools invoked. Across 420 calls the runner recorded 105,309 input tokens, 3,360 output tokens, zero runner errors and zero API fees.
+
+Outstanding release checks include independent real accounts, provider-backed smoke tests with approved spending, production traffic and alerting, hosted database restore rehearsal and independent security review. The tests provide no new customer adoption data.

@@ -2,6 +2,8 @@
 
 [Open the deployment](https://agent-reliability-lab.melodicmorel64.chatgpt.site). The link is public. Users sign in with ChatGPT for access to their own records. No local install is needed for the hosted workflow.
 
+[Create a custom benchmark, export JSON and reuse the definition](../../agent-testing/RELEASE.md)
+
 ## First comparison
 
 1. Register **Faulty baseline** under a unique name. Start one repeat and keep the tab open.
@@ -26,7 +28,7 @@ This short example deliberately leaves some cases unresolved. The complete refer
 - Each D1 operation scopes records to the authenticated Site user ID. The worker rejects anonymous API requests, missing application headers and cross-origin writes. Other users cannot select, cancel, complete or delete another account's runs. Hosting administrators with database privileges are trusted operators.
 - The browser creates a dedicated worker per run and a fresh QuickJS WebAssembly context for each trial. No host functions, credentials, filesystem or network API are supplied. The VM has a 4 MiB allocator limit, 128 KiB stack and a 100 ms interrupt deadline per trial. The parent terminates the worker after 20 seconds. These are defense-in-depth controls, not a third-party audit. Never expose the Python loopback service to the Internet.
 - The backend accepts only bounded action lists and durations. It reconstructs effects and verdicts using the server's scenario pack. The browser controls the submitted actions and timings, so results are advisory, not proof of which code ran. An interrupted browser does not submit a partial score. Abandoned runs time out after 120 seconds.
-- Data stored includes the Site-specific owner ID, agent name, source, target, run settings, actions, timing and status. Use Delete on runs first, then delete the associated agent. Exported copies are outside these controls. Limits include 30 agents, 100 saved runs, one active run and up to five repeats per account. The recent-start guard uses retained runs and is not a substitute for infrastructure-level throttling.
+- Data stored includes the Site-specific owner ID, agent name, source, target, run settings, actions, timing and status. Use Delete on runs first, then delete the associated agent. Exported copies are outside these controls. Limits include 30 agents, 100 saved runs, one active run and up to five repeats per account. Per-account fixed windows allow 240 API reads, 90 other writes and 10 run start attempts each minute. Counters persist after deletions. HTTP 429 includes Retry-After for window limits. A separate sliding check counts retained starts. Monitor storage and provision edge limits before high traffic.
 - The hosted action sandbox has no live model keys or Python interpreter. The Qwen analysis pages show the original recorded benchmark. Use the [local SDK](../LIVE.md) for Python adapters and model inference.
 
 ## Release and recovery
