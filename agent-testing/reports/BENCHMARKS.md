@@ -76,3 +76,9 @@ Before broader rollout, complete a signed-in test with two real accounts, verify
 [Fresh local Qwen results](release-0.6/README.md) · [Raw trials](release-0.6/trials.jsonl) · [Usage](release-0.6/usage.csv). Same 120 verdicts as the dashboard archive. The 0.5B model passed 3/60 with 35 duplicate refunds. The 1.5B model passed 6/60 with no tools invoked. Across 420 calls the runner recorded 105,309 input tokens, 3,360 output tokens, zero runner errors and zero API fees.
 
 Outstanding release checks include independent real accounts, provider-backed smoke tests with approved spending, production traffic and alerting, hosted database restore rehearsal and independent security review. The tests provide no new customer adoption data.
+
+## Phase 3 · SDK 0.7.0 · 2026-12-25
+
+[Five-suite report, control traces and model evidence](domains/README.md). The reference passed 40/40 and observed all 15 scheduled faults. Native, browser and Docker results agreed on 80 controls. Across 400 Qwen trials, 66 passed, 334 violated policy and none had runner errors. Only 75/150 scheduled faults were exercised. The five new suites use synthetic operations with fixed arguments.
+
+Local Docker-enabled verification passed 44/44 tests including regrading the new trial archives and regenerating their summaries. B1–B4 stayed green. A clean installed wheel passed all five domain packs. Offline, local and simulated hosted browser checks covered suite switching, comparisons, trial evidence, private results and custom case selection. The original refund archive stays separate.

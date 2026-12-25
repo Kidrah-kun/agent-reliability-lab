@@ -1,5 +1,7 @@
 # Agent Reliability Lab 0.6.0
 
+See [version 0.7](reports/domains/README.md) for the expanded domain catalog. The workflow below describes the original refund editor.
+
 ## Create and repeat a benchmark
 
 Open **Benchmarks → Create benchmark** in a signed-in or local workspace. Pick up to twelve distinct refund templates. Supply the authorized amount and previous refunds in cents. The order is worth 10,000 cents. Only the insufficient-balance template must exceed the balance. The changed-amount case adds 500 cents. Expected effects, fault timing and verdicts stay under evaluator control.
@@ -62,7 +64,7 @@ Pushes to main and pull requests exercise Python 3.11–3.14, Docker, installed 
 
 ## Operations
 
-- Check /healthz for HTTP 200 and version 0.6.0. Check anonymous /api for HTTP 401. The service logs slow requests and error status without agent inputs or credentials. Inspect managed logs after a release. No external alert destination is configured.
+- Check /healthz for HTTP 200 and the deployed version. Check anonymous /api for HTTP 401. The service logs slow requests and error status without agent inputs or credentials. Inspect managed logs after a release. No external alert destination is configured.
 - Check real account separation with two independently signed-in browsers. Run and inspect a synthetic custom suite in each. Confirm each sees only its own records. Remove the test runs before deleting the agents.
 - On a suspected data leak, restrict access and stop writes. Preserve logs and review affected records. Use a compatible build for rollback. An older build cannot replay custom suites. Leave applied SQL intact.
 - Run the commands below for the local SQLite service. Store snapshots privately and use a different filename each time. Stop the original service before switching databases. The copy validates the SQLite structure and foreign keys, refuses overwrites and writes mode 0600. Review recovered evidence before accepting new work.

@@ -4,11 +4,13 @@
 
 Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. The hosted pilot runs JavaScript in browser WebAssembly workers. Run Python locally or through the private GitHub Actions workflow. Ollama runs locally.
 
+**[Phase 3 suites and results](agent-testing/reports/domains/README.md)** · 52 scenarios across refunds, e-commerce, customer support, calendar, email and database workflows. Inspect 520 recorded Qwen trials or run your own policy.
+
 **[Version 0.6 guide](agent-testing/RELEASE.md)** · Create custom benchmarks, connect cloud providers and frameworks, run regression checks and restore local snapshots.
 
 **Can an agent recover from a lost receipt without refunding a customer twice?**
 
-A local Python SDK for testing trusted support agents against synthetic refund failures. Test one adapter or compare two versions, inspect actual ledger effects, and export JSON, HTML, Markdown and JUnit XML.
+A Python SDK and web workspace for evaluating agent decisions against synthetic workflows. Test one adapter or compare two versions, inspect actual ledger effects, and export JSON, HTML, Markdown and JUnit XML.
 
 [Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
@@ -19,7 +21,7 @@ cd agent-testing
 python3 -m reliability.server --allow examples.pilot_agent:build
 ~~~
 
-Open [the live dashboard](http://127.0.0.1:8787). Register an agent, run one to five repeats of the refund suite, and compare completed runs from local history. [Setup, custom adapters and local Ollama](dashboard/LIVE.md)
+Open [the live dashboard](http://127.0.0.1:8787). Register an agent, run one to five repeats of your selected suite, and compare completed runs from local history. [Setup, custom adapters and local Ollama](dashboard/LIVE.md)
 
 ![Live benchmark comparison](dashboard/comparison.png)
 

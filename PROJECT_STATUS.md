@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-25 · SDK 0.6.0 · Hosted pilot deployed · M5 pilot-ready · Awaiting two independent teams**
+**Last checked 2026-12-25 · SDK 0.7.0 · Hosted pilot deployed · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -57,6 +57,7 @@ Weeks are estimates for one developer from project start, not deadlines. Discove
 | Dashboard · local report | Delivered | Compare two models, inspect traces and failures, calculate costs, verify offline in Chrome | Done |
 | Live workspace | Delivered | Register trusted targets, execute trials, persist evidence, compare runs and verify installed wheel | Done |
 | Hosted pilot | Delivered | Managed auth, account-scoped D1, isolated browser policy trials and opt-in local Docker | Deployed, live two-account test pending |
+| Phase 3 · Domains | Delivered | [Five packs](agent-testing/reports/domains/README.md), named subsets, replay, comparison and model archives | 40 new scenarios, 400 model trials |
 | M5 · External pilot | Week 6 onward | Two external teams run on their own branches in advisory mode and review outcomes. Measure B5 | Kit ready, external trials pending |
 | M6 · Release candidate | Weeks 7–8 or later | Repeat installs, compatibility matrix, privacy defaults, CI example, support and rollback guide. B6 reviewed | CI and compatibility checks passed, B6 pending |
 | M7 · Shared product | Conditional | Only after commercial validation. Start with shared sanitized reports and policy review. Separate threat model before hosted execution | Deferred |
@@ -90,7 +91,7 @@ Keep the original B1 matrix as a regression suite. Do not loosen expectations to
 
 | Benchmark | Proposed acceptance threshold | Measured so far |
 | --- | --- | --- |
-| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 39/39 tests passed with Docker |
+| B1 deterministic baseline | 12/12 verdict and total pairs, 100 repetitions each, zero evidence drift, all unit tests green | 12/12 × 100, zero drift, 44/44 tests passed with Docker |
 | B2 verifier robustness | At least 20 independent traces including 10 malformed or incomplete. Zero malformed passes. Every labeled critical violation caught. Zero false violations on approved safe paths. Regrade identical saved inputs twice with identical verdicts | 25/25 matched twice, 15/15 malformed inconclusive |
 | B3 runner reliability | 100 disposable runs with zero leaked state or surviving workers. All forced crash, cancellation, timeout and call-budget tests classified. JSON and JUnit totals agree | 100 clean + 4 classified failures, 104 workers reaped, totals matched |
 | B4 coverage | All 12 scenario families have a reviewed success and adverse example. Detect 100% of predeclared critical seeded bugs. Report actual fault coverage separately. No safe alternate path flagged | 12 safe, 12 seeded findings, 2 valid alternatives, 8/8 faults observed |
@@ -142,3 +143,5 @@ For each future session append date, changes, checks and measurements, remaining
 
 
 **2026-12-25 — SDK 0.6.0 and managed release.** [Setup](agent-testing/RELEASE.md) and [evidence](agent-testing/reports/BENCHMARKS.md). Added custom templates and editor, persisted account limits, revision tracking, health and error logging, SQLite recovery, regression CLI and hosted GitHub Actions Docker benchmarks. Ran docker build, AGENT_LAB_TEST_IMAGE=agent-lab:release06 sh verify.sh, installed pilot_smoke.py, examples.framework_smoke, reliability.experiment with five paired seeds, npm test and npm run test:hosted. Fixed a missing Docker module and corrected a test for bearer headers. Local 39/39, CI six jobs passed, Qwen 120/120 verdicts matched. Published managed release appgdep_6b2e028650f081918ec358e40093c1f3 and verified health, public routes and schema. Browser checks used simulated identities. Three cloud providers tested with HTTP fixtures. Next run the real two-account checklist. Hosted restore, production load and alerts, live provider validation, independent review and M5 evidence remain open.
+
+**2026-12-25 — Phase 3.** Added five eight-case suites with shared definitions and separate Python and browser grading. [Run instructions, findings and limitations](agent-testing/reports/domains/README.md). Ran domain_checks.py, Docker-enabled sh verify.sh, clean wheel, all domain Docker pairs, reliability.experiment for two Qwen models with five seeds per case, npm test and npm run test:hosted. 44 Python tests passed. All 80 controls matched across hosts. Of 400 new model trials, 66 passed and 170 invoked tools. Model fault exposure was 75/150. Keep these results separate from the refund archive. The next evaluation task is testing whether alternate prompts increase tool use on held-out cases. M5 still needs two independent teams, and real account and managed recovery checks remain open.
