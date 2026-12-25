@@ -1174,3 +1174,84 @@ article header {
     width: 14px;
   }
 }
+.developer {
+  margin: 0 0 18px;
+  padding: 16px 20px;
+  background: white;
+  border: 1px solid #dfe2ef;
+  border-radius: 12px;
+  font-size: 14px;
+  line-height: 1.55;
+}
+.developer summary {
+  cursor: pointer;
+  font-weight: 600;
+  color: #493abc;
+}
+.developer p,
+.developer li,
+.developer small {
+  color: #515974;
+  max-width: 78ch;
+}
+.developer small {
+  display: block;
+}
+.developer summary,
+.developer h3 {
+  font-size: 15px;
+}
+.developer h3 {
+  margin: 20px 0 8px;
+}
+.developer svg {
+  width: 17px;
+  height: 17px;
+  vertical-align: middle;
+  margin-right: 6px;
+}
+.developer .devRow,
+.devItem,
+.reveal {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 10px;
+}
+.developer input,
+.developer select {
+  padding: 9px;
+  min-width: 0;
+  max-width: 100%;
+  border: 1px solid #cfd2e4;
+  border-radius: 7px;
+  background: white;
+  color: #222942;
+  font: inherit;
+}
+.devItem {
+  padding: 12px 0;
+  border-bottom: 1px solid #e2e6ee;
+  justify-content: space-between;
+  overflow-wrap: anywhere;
+}
+.reveal {
+  background: #f0efff;
+  padding: 14px;
+  border-radius: 10px;
+  margin: 14px 0;
+}
+.reveal strong {
+  width: 100%;
+}
+.reveal input {
+  flex: 1;
+  min-width: min(240px, 100%);
+  font-family: monospace;
+}
+.developer a {
+  color: #493abc;
+}
+.heading {
+  flex-wrap: wrap;
+}

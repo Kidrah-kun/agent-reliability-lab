@@ -1,3 +1,4 @@
+import { Guide, Developer, RunTools } from "./developer.jsx";
 import { Suites } from "./suites.jsx";
 import {
   definition,
@@ -155,6 +156,7 @@ function Review({ run, history, back, ui }) {
           Run history
         </button>
       </div>
+      {hosted && run.state === "completed" && <RunTools run={run} api={api} />}
       <article className="review">
         <header>
           <h2>{baseline ? "Run comparison" : "Run results"}</h2>
@@ -327,6 +329,7 @@ export function Workspace({ ui }) {
   const controller = useRef(null);
   const [progress, advance] = useState(0);
   const [spec, setSpec] = useState(null);
+  const [tools, showTools] = useState(false);
   const [building, setBuilding] = useState(false);
   const [custom, edit] = useState(false);
   async function refresh() {
@@ -405,6 +408,15 @@ export function Workspace({ ui }) {
     <>
       <div className="heading">
         <h1>Benchmarks</h1>
+        {hosted && (
+          <button
+            className="link"
+            aria-expanded={tools}
+            onClick={() => showTools(!tools)}
+          >
+            {tools ? "Hide developer tools" : "Developer tools"}
+          </button>
+        )}
         <button
           className="primary"
           onClick={() => {
@@ -417,6 +429,8 @@ export function Workspace({ ui }) {
           Register agent
         </button>
       </div>
+      {tools && <Developer api={api} />}
+      <Guide index={index} hosted={hosted} />
       {error && !form && <p role="alert">{error}</p>}
       <Suites
         value={spec?.domain}
