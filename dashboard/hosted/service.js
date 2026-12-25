@@ -1,4 +1,4 @@
-import { pack, simulate, targets } from "./policy.js";
+import { pack, simulate, targets, compileSuite } from "./policy.js";
 const suite = "refund-actions-v1";
 const security = {
   "Cache-Control": "private, no-store",
@@ -10,7 +10,12 @@ function json(obj, status = 200) {
   return Response.json(obj, { status, headers: security });
 }
 const fail = (error, status = 400) => json({ error }, status);
-function grade(name, trial, i) {
+function specFor(key) {
+  if (key === suite) return null;
+  if (!key.startsWith("custom-v1:")) throw Error("Unknown benchmark revision");
+  return JSON.parse(key.slice(10));
+}
+function grade(name, trial, i, cases, revision) {
   if (
     !Array.isArray(trial?.choices) ||
     trial.choices.length > 10 ||
@@ -20,9 +25,9 @@ function grade(name, trial, i) {
   )
     throw Error("Bad trial");
   let n = 0;
-  const row = simulate(i, () => trial.choices[n++]);
+  const row = simulate(i, () => trial.choices[n++], cases);
   if (n !== trial.choices.length) throw Error("Trailing actions");
-  return { ...row, model: name, error: null, elapsed_ms: trial.ms };
+  return { ...row, revision, model: name, error: null, elapsed_ms: trial.ms };
 }
 const welcome = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Agent Lab</title>
 <style>body{background:#171b33;color:#fff;font:17px/1.6 system-ui;margin:0;display:grid;place-items:center;min-height:100dvh}main{max-width:600px;padding:36px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.07}p{color:#c7cce3}a{display:inline-block;color:#211c40;background:#c7beff;font-weight:650;padding:12px 20px;text-decoration:none;border-radius:10px;margin:16px 0}b{font-size:22px}small{display:block;color:#b7bed6}</style>
@@ -41,6 +46,12 @@ export async function handle(request, env, shell, isolate) {
   const url = new URL(request.url),
     path = url.pathname,
     method = request.method;
+  if (path === "/healthz" && method === "GET") {
+    await env.DB.prepare(
+      "SELECT revision FROM agents,request_limits,runs LIMIT 0",
+    ).first();
+    return json({ status: "ok", version: "0.6.0" });
+  }
   const owner = request.headers.get("oai-authenticated-user-id");
   if (!owner || !request.headers.get("oai-authenticated-user-email")) {
     if (path === "/" && method === "GET") return html(welcome);
@@ -66,30 +77,58 @@ export async function handle(request, env, shell, isolate) {
     return fail("Invalid request origin", 403);
   const sql = (q, ...params) => env.DB.prepare(q).bind(owner, ...params);
   const now = Math.floor(Date.now() / 1000);
+  // Atomic fixed windows survive deletion of agents or runs. At most three rows per owner.
+  const bucket =
+    method === "GET" ? "reads" : path === "/api/runs" ? "starts" : "writes";
+  const limit = { reads: 240, starts: 10, writes: 90 }[bucket];
+  const tick = await sql(
+    `INSERT INTO request_limits(owner,bucket,start,hits) VALUES (?,?,?,1)
+    ON CONFLICT(owner,bucket) DO UPDATE SET start=excluded.start,
+    hits=CASE WHEN start=excluded.start THEN hits+1 ELSE 1 END
+    WHERE start!=excluded.start OR hits<? RETURNING hits`,
+    bucket,
+    Math.floor(now / 60),
+    limit,
+  ).first();
+  if (!tick)
+    return Response.json(
+      { error: "Request limit reached. Retry next minute." },
+      {
+        status: 429,
+        headers: { ...security, "Retry-After": String(60 - (now % 60)) },
+      },
+    );
   const route = path.match(
     /^\/api\/runs\/(\d{1,12})(?:\/(finish|cancel|fail))?$/,
   );
   if (method === "GET" && path === "/api") {
     const [agents, runs] = await env.DB.batch([
-      sql("SELECT id,name,target FROM agents WHERE owner=? ORDER BY id DESC"),
+      sql(
+        "SELECT id,name,target,revision FROM agents WHERE owner=? ORDER BY id DESC",
+      ),
       env.DB.prepare(
         "SELECT r.id,r.agent,r.started,r.repeats,r.suite,r.done,r.passed,r.reason,CASE WHEN r.state='running' AND r.started<? THEN 'interrupted' ELSE r.state END AS state,a.name,a.target FROM runs r JOIN agents a ON r.owner=a.owner AND r.agent=a.id WHERE r.owner=? ORDER BY r.id DESC",
       ).bind(now - 120, owner),
     ]);
     return json({
       agents: agents.results,
-      runs: runs.results,
+      runs: runs.results.map((r) => ({ ...r, benchmark: specFor(r.suite) })),
       targets: Object.keys(targets),
       cases: pack.length,
     });
   }
   if (method === "GET" && route && !route[2]) {
     const row = await sql(
-      "SELECT evidence,name FROM runs JOIN agents ON runs.agent=agents.id AND agents.owner=runs.owner WHERE runs.owner=? AND runs.id=?",
+      "SELECT evidence,name,suite,revision FROM runs JOIN agents ON runs.agent=agents.id AND agents.owner=runs.owner WHERE runs.owner=? AND runs.id=?",
       Number(route[1]),
     ).first();
     if (!row) return fail("Run unavailable", 404);
-    return json(JSON.parse(row.evidence).map((t, i) => grade(row.name, t, i)));
+    const cases = compileSuite(specFor(row.suite));
+    return json(
+      JSON.parse(row.evidence).map((t, i) =>
+        grade(row.name, t, i, cases, row.revision),
+      ),
+    );
   }
   if (method !== "POST") return fail("Unknown resource", 404);
   if (request.headers.get("Content-Type") !== "application/json")
@@ -148,11 +187,18 @@ export async function handle(request, env, shell, isolate) {
     const code = targets[target] ?? source;
     if (typeof code !== "string" || !code.trim() || code.length > 6000)
       return fail("Provide up to 6,000 characters of JavaScript");
+    const revision = Array.from(
+      new Uint8Array(
+        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)),
+      ),
+      (b) => b.toString(16).padStart(2, "0"),
+    ).join("");
     const a = await sql(
-      "INSERT OR IGNORE INTO agents(owner,name,target,source) SELECT ?,?,?,? WHERE (SELECT count(*) FROM agents WHERE owner=?)<30 RETURNING id",
+      "INSERT OR IGNORE INTO agents(owner,name,target,source,revision) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM agents WHERE owner=?)<30 RETURNING id",
       name.trim(),
       target,
       code,
+      revision,
       owner,
     ).first();
     return a
@@ -167,6 +213,24 @@ export async function handle(request, env, shell, isolate) {
       body.repeats > 5
     )
       return fail("Invalid run");
+    let key = suite;
+    if (body.benchmark != null) {
+      try {
+        compileSuite(body.benchmark);
+        key =
+          "custom-v1:" +
+          JSON.stringify({
+            title: body.benchmark.title,
+            cases: body.benchmark.cases.map(({ template, amount, prior }) => ({
+              template,
+              amount,
+              prior,
+            })),
+          });
+      } catch {
+        return fail("Invalid benchmark definition");
+      }
+    }
     const agent = await sql(
       "SELECT source FROM agents WHERE owner=? AND id=?",
       body.agent,
@@ -183,7 +247,7 @@ export async function handle(request, env, shell, isolate) {
       body.agent,
       body.repeats,
       now,
-      suite,
+      key,
       owner,
       owner,
       now - 60,
@@ -198,7 +262,7 @@ export async function handle(request, env, shell, isolate) {
   if (route && route[2]) {
     const id = Number(route[1]);
     const run = await sql(
-      "SELECT repeats FROM runs WHERE owner=? AND id=? AND state='running' AND started>=?",
+      "SELECT repeats,suite FROM runs WHERE owner=? AND id=? AND state='running' AND started>=?",
       id,
       now - 120,
     ).first();
@@ -210,13 +274,14 @@ export async function handle(request, env, shell, isolate) {
       records = [];
     if (state === "completed") {
       try {
+        const cases = compileSuite(specFor(run.suite));
         if (
           !Array.isArray(body.trials) ||
-          body.trials.length !== run.repeats * pack.length
+          body.trials.length !== run.repeats * cases.length
         )
           throw Error();
         records = body.trials.map((t, i) => {
-          const trial = grade("", t, i);
+          const trial = grade("", t, i, cases);
           if (trial.verdict.result === "pass") passed++;
           return { choices: trial.choices, ms: trial.elapsed_ms };
         });
@@ -225,7 +290,7 @@ export async function handle(request, env, shell, isolate) {
       }
     }
     const result = await env.DB.prepare(
-      "UPDATE runs SET state=?,done=?,passed=?,reason=?,evidence=? WHERE owner=? AND id=? AND state='running' RETURNING id",
+      "UPDATE runs SET state=?,done=?,passed=?,reason=?,evidence=? WHERE owner=? AND id=? AND state='running' AND started>=? RETURNING id",
     )
       .bind(
         state,
@@ -235,6 +300,7 @@ export async function handle(request, env, shell, isolate) {
         JSON.stringify(records),
         owner,
         id,
+        now - 120,
       )
       .first();
     return result ? json(result) : fail("Run already closed", 409);

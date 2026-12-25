@@ -1054,3 +1054,57 @@ article header {
   margin-left: 14px;
   font-size: 14px;
 }
+.builder {
+  margin: 18px 0;
+  border-top: 1px solid #dfe3f0;
+  padding-top: 16px;
+}
+.builder > label {
+  max-width: 400px;
+}
+.builder p {
+  max-width: 72ch;
+  color: #515974;
+  font-size: 14px;
+}
+.builder input:not([type="checkbox"]) {
+  width: 100%;
+  min-width: 0;
+  border: 1px solid #ccd2e4;
+  border-radius: 6px;
+  background: white;
+  padding: 7px;
+  font: inherit;
+}
+.caseGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) minmax(72px, 18%) minmax(60px, 18%);
+  align-items: center;
+  gap: 8px;
+  font-size: 13px;
+  max-width: 660px;
+}
+.caseGrid label,
+.builder footer {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.caseGrid input:disabled {
+  color: #9298ac;
+  background: #f2f4fa;
+}
+.caseGrid input[type="checkbox"] {
+  accent-color: #5746cc;
+  flex-shrink: 0;
+}
+.builder footer {
+  margin-top: 16px;
+  gap: 20px;
+}
+.launch header h2 {
+  overflow-wrap: anywhere;
+}
+.launch header button {
+  min-height: 32px;
+}

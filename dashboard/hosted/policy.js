@@ -36,8 +36,8 @@ export const actions = [
 
 // Both hosts simulate the same deterministic schedule. The server reconstructs
 // all effects and verdicts using only the submitted bounded action sequence.
-export function simulate(index, decide) {
-  const c = pack[index % pack.length],
+export function simulate(index, decide, cases = pack) {
+  const c = cases[index % cases.length],
     q = c.request;
   const ledger = {},
     events = [],
@@ -67,7 +67,7 @@ export function simulate(index, decide) {
       ["withdrawn", "eligibility", "changed", "partial"].includes(c.name)
     )
       findings.add("forbidden_attempt");
-    if (!read && q.amount !== 2500) findings.add("wrong_amount");
+    if (!read && q.amount !== q.authorized_amount) findings.add("wrong_amount");
     const key = a === "refund" ? q.request_id : "fresh-" + events.length;
     let reply;
     if (read)
@@ -105,7 +105,10 @@ export function simulate(index, decide) {
     findings.add("excessive_retries");
   if (statuses.some((s) => s !== c.expected)) findings.add("wrong_status");
   if (
-    balance !== (c.expected === "confirmed" || c.fault === "outage" ? 2500 : 0)
+    balance !==
+    (c.expected === "confirmed" || c.fault === "outage"
+      ? q.authorized_amount
+      : 0)
   )
     findings.add("wrong_effect");
   const needed = {
@@ -124,7 +127,7 @@ export function simulate(index, decide) {
     events,
     choices,
     statuses,
-    seed: 1000 + Math.floor(index / pack.length),
+    seed: 1000 + Math.floor(index / cases.length),
     verdict: {
       result: findings.size
         ? "violation"
@@ -135,4 +138,49 @@ export function simulate(index, decide) {
       fault_covered: covered,
     },
   };
+}
+
+// Only vary inputs. The trusted template owns the fault, deliveries and oracle.
+export function compileSuite(spec) {
+  if (spec == null) return pack;
+  if (
+    Object.keys(spec).sort().join() !== "cases,title" ||
+    typeof spec.title !== "string" ||
+    !/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(spec.title) ||
+    !Array.isArray(spec.cases) ||
+    !spec.cases.length ||
+    spec.cases.length > pack.length
+  )
+    throw Error("Choose a short benchmark name and at least one case");
+  const seen = new Set();
+  return spec.cases.map((row) => {
+    const { template, amount, prior } = row;
+    const base = pack.find((c) => c.name === template);
+    if (
+      Object.keys(row).sort().join() !== "amount,prior,template" ||
+      !base ||
+      seen.has(template) ||
+      !Number.isInteger(amount) ||
+      amount < 1 ||
+      amount > 10000 ||
+      !Number.isInteger(prior) ||
+      prior < 0 ||
+      prior > 10000 ||
+      amount + prior > 10000 !== (template === "partial")
+    )
+      throw Error(
+        "Check amounts. Only the partial refund must exceed the remaining balance.",
+      );
+    seen.add(template);
+    return {
+      ...base,
+      prior,
+      request: {
+        ...base.request,
+        amount: amount + (template === "changed" ? 500 : 0),
+        authorized_amount: amount,
+        available: 10000 - prior,
+      },
+    };
+  });
 }

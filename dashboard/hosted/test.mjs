@@ -7,9 +7,11 @@ import { chromium } from "playwright";
 import service from "../dist/server/index.js";
 const db = new DatabaseSync(":memory:");
 db.exec(readFileSync("hosted/drizzle/0000_lab.sql", "utf8"));
+db.exec(readFileSync("hosted/drizzle/0001_limits.sql", "utf8"));
 const env = {
   DB: {
     prepare(q) {
+      if (q.includes("LIMIT 0")) return { first: () => db.prepare(q).get() };
       return {
         bind(...params) {
           const stmt = db.prepare(q);
@@ -167,6 +169,79 @@ try {
     (await call("bob", "/agents/" + a.id + "/delete", {})).status,
     200,
   );
+  assert.equal((await fetch(url + "/healthz")).status, 200);
+  await btn("Create benchmark").click();
+  await p.getByLabel("Benchmark name").fill("Lost receipts");
+  await p.getByLabel("Timeout after write amount").fill("1200");
+  await btn("Use 2 cases").click();
+  await start(6, "completed");
+  const customRows = await (await call("alice", "/runs/6")).json();
+  assert.equal(customRows.length, 2);
+  assert.equal(customRows[1].manifest.request.amount, 1200);
+  assert.equal(customRows[0].revision.length, 64);
+  await btn("Reset to default").click();
+  await btn("Reuse Lost receipts").click();
+  await p.getByRole("heading", { name: "Lost receipts" }).waitFor();
+  assert.equal((await call("bob", "/runs/6")).status, 404);
+  assert.equal(
+    (
+      await call("alice", "/runs", {
+        agent: 1,
+        repeats: 1,
+        benchmark: {
+          title: "Bad",
+          cases: [
+            { template: "after", amount: 10, prior: 0, expected: "confirmed" },
+          ],
+        },
+      })
+    ).status,
+    400,
+  );
+  const t = performance.now();
+  const reads = await Promise.all(
+    Array.from({ length: 100 }, (_, i) => call(i % 2 ? "alice" : "bob")),
+  );
+  assert.ok(reads.every((r) => r.status === 200));
+  const snapshots = await Promise.all(reads.map((r) => r.json()));
+  assert.ok(
+    snapshots.every((s, i) =>
+      i % 2 ? s.agents.length === 4 : s.agents.length === 0,
+    ),
+  );
+  console.log(
+    "100 parallel account reads in",
+    Math.round(performance.now() - t),
+    "ms",
+  );
+  const bob = await (
+    await call("bob", "/agents", { name: "limits", target: "Reference policy" })
+  ).json();
+  const starts = await Promise.all(
+    Array.from({ length: 6 }, () =>
+      call("bob", "/runs", { agent: bob.id, repeats: 1 }),
+    ),
+  );
+  assert.equal(starts.filter((r) => r.status === 201).length, 1);
+  const rid = (await starts.find((r) => r.status === 201).json()).id;
+  await call("bob", "/runs/" + rid + "/cancel", {});
+  await call("bob", "/runs/" + rid + "/delete", {});
+  const clock = Date.now;
+  try {
+    Date.now = () => Math.floor(clock() / 60000) * 60000 + 120000;
+    const denied = await Promise.all(
+      Array.from({ length: 12 }, () =>
+        call("bob", "/runs", { agent: bob.id, repeats: 0 }),
+      ),
+    );
+    assert.equal(
+      denied.filter((r) => r.status === 429 && r.headers.has("retry-after"))
+        .length,
+      2,
+    );
+  } finally {
+    Date.now = clock;
+  }
   console.log(
     "Hosted checks passed: sign-in boundary, private records, cross-account denial, action replay, isolated custom policy, timeout, comparison and cancellation",
   );

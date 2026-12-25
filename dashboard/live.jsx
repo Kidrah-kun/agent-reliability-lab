@@ -1,3 +1,4 @@
+import { Editor } from "./benchmark.jsx";
 import { reference } from "./hosted/policy.js";
 import React, { useState, useEffect, useRef } from "react";
 import {
@@ -14,7 +15,7 @@ import {
 
 export const live = document.querySelector("meta[name=lab]")?.content;
 export const hosted = live === "hosted";
-function execute(source, repeats, signal, onProgress) {
+function execute(source, repeats, signal, onProgress, benchmark) {
   return new Promise((resolve, reject) => {
     const worker = new Worker("/isolate.js");
     const finish = (trials, error) => {
@@ -30,7 +31,7 @@ function execute(source, repeats, signal, onProgress) {
       if (data.done) onProgress(data.done);
       else finish(data.trials, data.error);
     };
-    worker.postMessage({ source, repeats });
+    worker.postMessage({ source, repeats, benchmark });
   });
 }
 async function api(path = "", body) {
@@ -59,7 +60,20 @@ function Summary({ meta, rows, stats }) {
   return (
     <div className="runSummary">
       <h3>{label(meta)}</h3>
-      <p>{meta.target}</p>
+      <p>
+        {meta.target} · {meta.benchmark?.title || "Refund reliability"}
+      </p>
+      {rows[0]?.revision && (
+        <small title={rows[0].revision}>
+          Source {rows[0].revision.slice(0, 12)}
+        </small>
+      )}
+      {rows[0]?.model_digest && (
+        <p title={rows[0].model_digest}>
+          Model {rows[0].model_digest.slice(0, 12)}
+        </p>
+      )}
+      {rows[0]?.usage?.[0]?.version && <p>{rows[0].usage[0].version}</p>}
       <strong>{fmt(rate(rows))}%</strong> passed · {s.pass}/{rows.length}
       <div className="outcomes">
         {rows.map((r, i) => (
@@ -303,6 +317,8 @@ export function Workspace({ ui }) {
   const revision = useRef(0);
   const controller = useRef(null);
   const [progress, advance] = useState(0);
+  const [spec, setSpec] = useState(null);
+  const [building, setBuilding] = useState(false);
   const [custom, edit] = useState(false);
   async function refresh() {
     const n = ++revision.current;
@@ -338,6 +354,7 @@ export function Workspace({ ui }) {
             body.repeats,
             ctl.signal,
             advance,
+            body.benchmark,
           );
           await api(prefix + "/finish", { trials });
         } catch (e) {
@@ -394,13 +411,63 @@ export function Workspace({ ui }) {
       {error && !form && <p role="alert">{error}</p>}
       <article className="launch">
         <header>
-          <h2>Refund reliability</h2>
-          <span className="muted">{index.cases} synthetic scenarios</span>
+          <h2>{spec?.title || "Refund reliability"}</h2>
+          <span className="muted">
+            {spec?.cases.length ?? index.cases} synthetic scenarios
+          </span>
+          <button
+            className="link"
+            disabled={busy || !!active}
+            onClick={() => setBuilding(!building)}
+          >
+            {spec ? "Edit benchmark" : "Create benchmark"}
+          </button>
+          {spec && !building && (
+            <>
+              <button className="link" onClick={() => setSpec(null)}>
+                Reset to default
+              </button>
+              <a
+                className="link"
+                download="benchmark.json"
+                href={
+                  "data:application/json;charset=utf-8," +
+                  encodeURIComponent(JSON.stringify(spec, null, 2))
+                }
+              >
+                Download JSON
+              </a>
+            </>
+          )}
         </header>
+        {building && (
+          <Editor
+            value={spec}
+            onSave={(next) => {
+              setSpec(next);
+              setBuilding(false);
+            }}
+            onClose={() => setBuilding(false)}
+          />
+        )}
         <form
           onSubmit={(e) => {
             e.preventDefault();
-            post("/runs", { agent: agent.id, repeats: Number(repeats) });
+            if (building || !agent) return;
+            if (
+              agent.target.startsWith("cloud:") &&
+              !confirm(
+                "Send synthetic requests to " +
+                  agent.target +
+                  "? Provider charges may apply.",
+              )
+            )
+              return;
+            post("/runs", {
+              agent: agent.id,
+              repeats: Number(repeats),
+              benchmark: spec,
+            });
           }}
         >
           <label>
@@ -432,25 +499,33 @@ export function Workspace({ ui }) {
               ))}
             </select>
           </label>
-          <button className="primary" disabled={busy || !!active || !agent}>
+          <button
+            className="primary"
+            disabled={building || busy || !!active || !agent}
+          >
             <Play />
             Run benchmark
           </button>
         </form>
         <p>
           {agent
-            ? agent.target + " · " + index.cases * repeats + " trials"
+            ? agent.target +
+              " · " +
+              (spec?.cases.length ?? index.cases) * repeats +
+              " trials"
             : "Choose a trusted local adapter or model to get started."}
         </p>
         {active && (
           <div className="running" aria-live="polite">
             <span>
               {label(active)} · {hosted ? progress : active.done} /{" "}
-              {active.repeats * index.cases}
+              {active.repeats * (active.benchmark?.cases.length ?? index.cases)}
             </span>
             <progress
               value={hosted ? progress : active.done}
-              max={active.repeats * index.cases}
+              max={
+                active.repeats * (active.benchmark?.cases.length ?? index.cases)
+              }
             />
             <button
               onClick={() => post("/runs/" + active.id + "/cancel", {})}
@@ -492,6 +567,21 @@ export function Workspace({ ui }) {
                   <tr key={r.id}>
                     <td>
                       <b>{label(r)}</b>
+                      {r.benchmark && (
+                        <div>
+                          <button
+                            className="link"
+                            disabled={!!active || busy}
+                            onClick={() => {
+                              setBuilding(false);
+                              setSpec(r.benchmark);
+                              window.scrollTo(0, 0);
+                            }}
+                          >
+                            Reuse {r.benchmark.title}
+                          </button>
+                        </div>
+                      )}
                     </td>
                     <td>{new Date(r.started * 1000).toLocaleString()}</td>
                     <td>
@@ -506,7 +596,8 @@ export function Workspace({ ui }) {
                     </td>
                     <td>{r.done ? r.passed + " / " + r.done : "—"}</td>
                     <td>
-                      {r.done} / {r.repeats * index.cases}
+                      {r.done} /{" "}
+                      {r.repeats * (r.benchmark?.cases.length ?? index.cases)}
                     </td>
                     <td>
                       <button

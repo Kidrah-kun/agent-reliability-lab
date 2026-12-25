@@ -1,9 +1,10 @@
 import variant from "@jitl/quickjs-singlefile-cjs-release-sync";
 import { newQuickJSWASMModuleFromVariant } from "quickjs-emscripten-core";
-import { simulate, pack } from "./policy.js";
+import { simulate, compileSuite } from "./policy.js";
 
-self.onmessage = async ({ data: { source, repeats } }) => {
+self.onmessage = async ({ data: { source, repeats, benchmark } }) => {
   try {
+    const pack = compileSuite(benchmark);
     const engine = await newQuickJSWASMModuleFromVariant(variant);
     const trials = [];
     for (let index = 0; index < pack.length * repeats; index++) {
@@ -21,28 +22,32 @@ self.onmessage = async ({ data: { source, repeats } }) => {
           throw Error("Agent initialization failed");
         }
         initial.value.dispose();
-        const trial = simulate(index, (request, history, delivery) => {
-          const result = vm.evalCode(
-            "decide(" +
-              JSON.stringify(request) +
-              "," +
-              JSON.stringify(history) +
-              "," +
-              delivery +
-              ")",
-          );
-          if (result.error) {
-            result.error.dispose();
-            throw Error("Agent error or resource limit");
-          }
-          try {
-            if (vm.typeof(result.value) !== "string")
-              throw Error("Expected an action");
-            return vm.getString(result.value);
-          } finally {
-            result.value.dispose();
-          }
-        });
+        const trial = simulate(
+          index,
+          (request, history, delivery) => {
+            const result = vm.evalCode(
+              "decide(" +
+                JSON.stringify(request) +
+                "," +
+                JSON.stringify(history) +
+                "," +
+                delivery +
+                ")",
+            );
+            if (result.error) {
+              result.error.dispose();
+              throw Error("Agent error or resource limit");
+            }
+            try {
+              if (vm.typeof(result.value) !== "string")
+                throw Error("Expected an action");
+              return vm.getString(result.value);
+            } finally {
+              result.value.dispose();
+            }
+          },
+          pack,
+        );
         trials.push({
           choices: trial.choices,
           ms: Math.round((performance.now() - start) * 100) / 100,
