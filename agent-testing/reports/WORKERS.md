@@ -43,3 +43,5 @@ done
 ```
 
 Leave LAB_FRAMEWORK_ENVS unset to run the ordinary CI path. Framework validation is opt-in. For independent acceptance, use the [field protocol](../VALIDATION.md#phase-5-field-protocol) and record first-use time separately from adaptation time.
+
+The first GitHub run exposed a comparison race after loading single-run evidence. The follow-up build only displays results for the selected run and baseline. The regression explicitly waits for the initial export button before choosing the baseline and verifies the 91.7 percentage point difference.

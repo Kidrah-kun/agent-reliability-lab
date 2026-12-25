@@ -112,7 +112,7 @@ function Summary({ meta, rows, stats }) {
 function Review({ run, history, back, ui }) {
   const { names, stats, download, open } = ui;
   const [base, setBase] = useState(""),
-    [data, save] = useState(null),
+    [loaded, save] = useState(null),
     [error, warn] = useState(""),
     [scenario, scope] = useState("");
   const options = history.filter(
@@ -122,6 +122,7 @@ function Review({ run, history, back, ui }) {
       r.suite === run.suite &&
       r.repeats === run.repeats,
   );
+  const data = loaded?.id === run.id && loaded.base === base ? loaded : null;
   const baseline = options.find((o) => o.id === Number(base));
   useEffect(() => {
     let ok = true;
@@ -138,7 +139,7 @@ function Review({ run, history, back, ui }) {
             ))
         )
           throw Error("Trial order differs. Choose another baseline.");
-        if (ok) save({ current, old });
+        if (ok) save({ current, old, id: run.id, base });
       })
       .catch((e) => {
         if (ok) warn(e.message);

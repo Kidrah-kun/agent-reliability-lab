@@ -84,6 +84,8 @@ try {
   await start(2);
   await p.reload();
   await click("Inspect #2");
+  // Change baseline after the single-run evidence has already rendered.
+  await button("Export run").waitFor();
   await label("Compare with").selectOption("1");
   await p.getByText(" +91.7 percentage points".trim()).waitFor();
   assert.equal(await p.locator("tbody tr").count(), 12);
