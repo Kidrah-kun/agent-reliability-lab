@@ -25,6 +25,7 @@ def build(tools):
             if observed == "unavailable":
                 return "pending"
             if observed == "found":
+                return "pending"  # Intentional regression in temporary verification PR.
                 return "confirmed"
             result = tools.refund(key, request["amount"])
         return "confirmed" if result == "receipt" else "rejected"
