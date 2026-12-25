@@ -7,19 +7,35 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from .sdk import run
-from .scenarios import PACK
+from .scenarios import compile_suite
+from .providers import KEYS, selection
 
 REFERENCE = "reliability.agents:reference"
 BASELINE = "reliability.agents:unsafe"
 
 
-def compare(candidate=REFERENCE, baseline=BASELINE, **options):
+def compare(candidate=REFERENCE, baseline=BASELINE, spec=None, cloud=None, **options):
     rows = []
-    for name in PACK:
+    for case in compile_suite(spec).values():
         for role, adapter in (("baseline", baseline), ("candidate", candidate)):
             if adapter:
-                rows.append(dict(role=role, **run(adapter, name, **options)))
+                extra = {}
+                if role == "candidate" and cloud:
+                    provider, model = selection(cloud)
+                    adapter = "reliability.llm:build"
+                    extra["model_config"] = dict(provider=provider, model=model, temperature=0, seed=1000)
+                row = run(adapter, case, **extra, **options)
+                if extra:
+                    row["adapter"] = cloud
+                rows.append(dict(role=role, **row))
     return rows
+
+
+def regressions(rows):
+    passed = {r["scenario"] for r in rows if r["role"] == "baseline"
+              and r["verdict"]["result"] == "pass"}
+    return [r["scenario"] for r in rows if r["role"] == "candidate"
+            and r["scenario"] in passed and r["verdict"]["result"] != "pass"]
 
 
 def export(rows, folder):
@@ -56,6 +72,8 @@ def export(rows, folder):
         passed = sum(r["verdict"]["result"] == "pass" for r in subset)
         summary.append(f'{role} ({subset[0]["adapter"]}) · {passed}/{len(subset)} passed · '
                        f'{sum(faults)}/{len(faults)} scheduled faults observed')
+    if any(r["role"] == "baseline" for r in rows):
+        summary.append("Regressions · " + (", ".join(regressions(rows)) or "none"))
     md[3:3] = [f"- {s}" for s in summary] + [""]
     page = """<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
@@ -78,14 +96,38 @@ def main():
     parser.add_argument("--agent", default=REFERENCE)
     parser.add_argument("--baseline")
     parser.add_argument("--out", default="output/suite")
-    parser.add_argument("--timeout", type=float, default=5)
+    parser.add_argument("--timeout", type=float)
+    parser.add_argument("--benchmark", type=Path)
+    parser.add_argument("--docker-image")
+    parser.add_argument("--cloud", help="Explicitly enable paid inference with provider:model")
+    parser.add_argument("--fail-on-regression", action="store_true")
     parser.add_argument("--max-calls", type=int, default=6)
     parser.add_argument("--strict", action="store_true")
     args = parser.parse_args()
-    rows = compare(args.agent, args.baseline, timeout=args.timeout, max_calls=args.max_calls)
+    import os
+    if args.fail_on_regression and not args.baseline:
+        parser.error("Regression mode needs --baseline")
+    if args.cloud:
+        try:
+            provider, _ = selection(args.cloud)
+        except ValueError as exc:
+            parser.error(str(exc))
+        if args.docker_image or args.agent != REFERENCE or not os.getenv(KEYS[provider]):
+            parser.error("Cloud requires a provider key, no Docker and no custom adapter")
+    try:
+        spec = json.loads(args.benchmark.read_text()) if args.benchmark else None
+        if args.benchmark and spec is None:
+            parser.error("Empty benchmark")
+        rows = compare(args.agent, args.baseline, spec=spec, cloud=args.cloud,
+                       docker_image=args.docker_image, timeout=args.timeout if args.timeout is not None
+                       else (90 if args.cloud else 10), max_calls=args.max_calls)
+    except (OSError, ValueError) as e:
+        parser.error(str(e))
     print(*export(rows, args.out), sep="\n")
     if any(r["error"] for r in rows):
         return 2
+    if args.fail_on_regression and regressions(rows):
+        return 1
     return int(args.strict and any(r["role"] == "candidate" and r["verdict"]["result"] != "pass"
                                    for r in rows))
 

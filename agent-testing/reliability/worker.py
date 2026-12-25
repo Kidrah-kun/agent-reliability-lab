@@ -28,7 +28,12 @@ def main():
             return rpc("lookup")
 
     module, name = config["adapter"].split(":")
-    factory = getattr(import_module(module), name)
+    from hashlib import sha256
+    from pathlib import Path
+    imported = import_module(module)
+    factory = getattr(imported, name)
+    if getattr(imported, "__file__", None):
+        send({"revision": sha256(Path(imported.__file__).read_bytes()).hexdigest()})
     if "model_config" in config:
         def meter(data):
             with lock:

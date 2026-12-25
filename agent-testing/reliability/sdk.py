@@ -9,7 +9,7 @@ import subprocess
 import sys
 import time
 
-from .scenarios import PACK, World, evaluate
+from .scenarios import Scenario, PACK, World, evaluate
 
 
 def container_command(image, name):
@@ -26,7 +26,8 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
         docker_image=None):
     if not math.isfinite(timeout) or timeout <= 0 or type(max_calls) is not int or max_calls < 1:
         raise ValueError("positive finite budgets required")
-    case = PACK[scenario]
+    case = scenario if isinstance(scenario, Scenario) else PACK[scenario]
+    scenario = case.name
     world = World(case)
     config = dict(adapter=adapter, request=case.request(), deliveries=case.deliveries,
                   concurrent=case.concurrent)
@@ -40,7 +41,11 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
         name = "agent-lab-" + secrets.token_hex(12)
         command = container_command(docker_image, name)
     deadline = time.monotonic() + timeout
-    proc = subprocess.Popen(command,
+    from .providers import KEYS
+    allowed_key = KEYS.get((model_config or {}).get("provider")) if adapter == "reliability.llm:build" else None
+    env = {k: v for k, v in os.environ.items() if k not in KEYS.values() or k == allowed_key}
+    revision = None
+    proc = subprocess.Popen(command, env=env,
                             stdin=subprocess.PIPE, stdout=subprocess.PIPE,
                             stderr=subprocess.DEVNULL, start_new_session=True)
     statuses = []
@@ -72,6 +77,11 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
                     continue
                 line, buffer = buffer.split(b"\n", 1)
                 msg = json.loads(line)
+                if "revision" in msg:
+                    if revision is not None or not isinstance(msg["revision"], str) or len(msg["revision"]) != 64:
+                        raise ValueError("Invalid revision")
+                    revision = msg["revision"]
+                    continue
                 if "meter" in msg and model_config is not None:
                     usage.append(msg["meter"])
                     continue
@@ -123,7 +133,7 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
     verdict = evaluate(case, world.events, world.ledger, statuses)
     if error:
         verdict["result"] = "runner_error"
-    return dict(schema="agent-suite/1", adapter=adapter, scenario=scenario,
+    return dict(schema="agent-suite/1", revision=revision, adapter=adapter, scenario=scenario,
                 manifest=case.manifest(), events=world.events, ledger=world.ledger,
                 statuses=statuses, error=error, verdict=verdict,
                 **({"usage": usage} if model_config is not None else {}))

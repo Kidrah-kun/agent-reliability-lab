@@ -65,11 +65,13 @@ class WorkspaceTests(TestCase):
         with closing(Lab(self.path)) as other:
             self.assertEqual(other.index()["runs"][0]["state"], "interrupted")
 
+    @patch("reliability.llm.api", return_value={"models":[{"name":"local:test","digest":"tag1"}]})
     @patch("reliability.server.run")
-    def test_model_config(self, run):
+    def test_model_config(self, run, api):
         run.side_effect = lambda *a, **kw: dict(error=None, verdict=dict(result="pass"))
         self.lab.start(self.lab.register("model", "ollama:local:test"), 2)
         self.lab.worker.join(3)
+        self.assertEqual(self.lab.detail(1)[0]["model_digest"],"tag1")
         self.assertEqual(run.call_count, 24)
         self.assertEqual(run.call_args.args[0], "reliability.llm:build")
         self.assertEqual(run.call_args.kwargs["model_config"]["seed"], 1001)

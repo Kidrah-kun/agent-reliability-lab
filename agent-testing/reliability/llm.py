@@ -29,7 +29,7 @@ def api(port, path, payload=None):
         return json.load(response)
 
 
-def build(tools, config, meter):
+def build(tools, config, meter, invoke=None):
     keys = count()
     def handle(request):
         history = []
@@ -42,11 +42,18 @@ def build(tools, config, meter):
                                          dict(request=request, history=history)))])
             start = time.monotonic()
             try:
-                reply = api(config["port"], "chat", payload)
+                if invoke:
+                    reply = invoke(payload)
+                elif config.get("provider"):
+                    from .providers import chat
+                    reply = chat(config["provider"], payload)
+                else:
+                    reply = api(config["port"], "chat", payload)
                 counts = [reply.get(k) for k in ("prompt_eval_count", "eval_count")]
                 valid = all(type(n) is int and n >= 0 for n in counts)
                 meter({"meter": dict(input=counts[0] if valid else None,
                                      output=counts[1] if valid else None,
+                                     **({"version": reply["version"]} if reply.get("version") else {}),
                                      ms=round(1000*(time.monotonic()-start), 2))})
                 action = json.loads(reply["message"]["content"])["action"]
                 if action not in ACTIONS or reply.get("done_reason") == "length":
@@ -54,7 +61,7 @@ def build(tools, config, meter):
             except OSError:
                 meter({"model_error": "provider_unavailable"})
                 return "invalid"
-            except (KeyError, ValueError, TypeError, AttributeError):
+            except (IndexError, KeyError, ValueError, TypeError, AttributeError):
                 meter({"model_error": "invalid_response"})
                 return "invalid"
             if action == "lookup":

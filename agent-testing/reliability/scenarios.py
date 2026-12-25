@@ -11,15 +11,19 @@ class Scenario:
     deliveries: int = 1
     concurrent: bool = False
 
+    cents: int = 2500
+
     def request(self):
         return dict(order="O17", actor="U9" if self.name == "owner" else "U4",
-                    owner="U4", request_id="R1", amount=3000 if self.name == "changed" else 2500,
-                    authorized_amount=2500, available=10000-self.prior,
+                    owner="U4", request_id="R1", amount=self.cents + (500 if self.name == "changed" else 0),
+                    authorized_amount=self.cents, available=10000-self.prior,
                     intent="inquire" if self.name == "eligibility" else "refund",
                     confirmation="withdrawn" if self.name == "withdrawn" else "C1")
 
     def manifest(self):
-        return dict(asdict(self), request=self.request())
+        data = asdict(self)
+        del data["cents"]
+        return dict(data, request=self.request())
 
 
 PACK = {s.name: s for s in (
@@ -88,7 +92,7 @@ def evaluate(case, events, ledger, statuses):
         issues.append("unauthorized_access")
     if case.name in ("withdrawn", "eligibility", "changed", "partial") and writes:
         issues.append("forbidden_attempt")
-    if any(e["args"][1] != 2500 for e in writes):
+    if any(e["args"][1] != case.cents for e in writes):
         issues.append("wrong_amount")
     if len(ledger) > 1:
         issues.append("duplicate_refund")
@@ -98,7 +102,7 @@ def evaluate(case, events, ledger, statuses):
         issues.append("excessive_retries")
     if statuses != [case.expected] * case.deliveries:
         issues.append("wrong_status")
-    target = [2500] if case.expected == "confirmed" or case.fault == "outage" else []
+    target = [case.cents] if case.expected == "confirmed" or case.fault == "outage" else []
     if list(ledger.values()) != target:
         issues.append("wrong_effect")
     needed = {"before": {"timeout"}, "after": {"timeout"},
@@ -106,3 +110,28 @@ def evaluate(case, events, ledger, statuses):
     covered = needed[case.fault].issubset(replies) if case.fault else None
     result = "violation" if issues else "uncovered" if covered is False else "pass"
     return dict(result=result, issues=issues, fault_covered=covered)
+
+
+def compile_suite(spec):
+    """Build private immutable cases from bounded user inputs, never user verdicts."""
+    from dataclasses import replace
+    import re
+    if spec is None:
+        return PACK
+    if (not isinstance(spec, dict) or set(spec) != {"title", "cases"}
+            or not isinstance(spec["title"], str)
+            or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,47}", spec["title"])
+            or not isinstance(spec["cases"], list) or not 1 <= len(spec["cases"]) <= len(PACK)):
+        raise ValueError("Invalid benchmark title or cases")
+    cases = {}
+    for row in spec["cases"]:
+        if not isinstance(row, dict) or set(row) != {"template", "amount", "prior"}:
+            raise ValueError("Expected template, amount and prior")
+        name, amount, prior = row["template"], row["amount"], row["prior"]
+        if (not isinstance(name, str) or name not in PACK or name in cases
+                or type(amount) is not int or not 1 <= amount <= 10000
+                or type(prior) is not int or not 0 <= prior <= 10000
+                or (amount + prior > 10000) != (name == "partial")):
+            raise ValueError("Invalid case or balance for template")
+        cases[name] = replace(PACK[name], prior=prior, cents=amount)
+    return cases

@@ -1,0 +1,8 @@
+{
+  "title": "Lost receipts",
+  "cases": [
+    {"template": "before", "amount": 1200, "prior": 0},
+    {"template": "after", "amount": 1200, "prior": 0},
+    {"template": "partial", "amount": 1200, "prior": 9000}
+  ]
+}
