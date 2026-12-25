@@ -1255,3 +1255,13 @@ article header {
 .heading {
   flex-wrap: wrap;
 }
+.local .link{display:inline-flex;gap:8px;align-items:center}
+.local details{margin:12px 0}
+.localSteps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:18px;margin:16px 0}
+.localSteps>div{padding:14px;background:#f6f7fc;border-radius:10px;min-width:0}
+.local code{display:block;overflow-wrap:anywhere;white-space:pre-wrap;font:12px/1.65 monospace;padding:10px;background:#202540;color:#edf0ff;border-radius:8px;margin:8px 0}
+.localBar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;margin:16px 0 6px}
+.localBar select{max-width:100%;border:1px solid var(--line);background:white;color:var(--ink);padding:10px;border-radius:8px}
+.localRun{border-top:1px solid var(--line);margin-top:16px;overflow-wrap:anywhere}
+.localRun progress{accent-color:var(--purple);width:100%}
+.localRun span{color:var(--dim)}

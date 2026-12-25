@@ -207,6 +207,7 @@ export function Developer({ api }) {
           <span>
             {k.label} · {k.scope} · {k.prefix}…
             <small>Expires {when(k.expires)}</small>
+            {k.scope === "worker" && <small>Revoking removes connected workers and their history.</small>}
           </span>
           {remove("keys", k)}
         </div>

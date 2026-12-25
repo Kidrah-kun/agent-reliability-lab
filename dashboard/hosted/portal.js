@@ -26,7 +26,7 @@ export async function identity(request, db, now) {
   if (!raw) return null;
   return db
     .prepare(
-      "SELECT owner,scope FROM developer_keys WHERE digest=? AND expires>?",
+      "SELECT id,owner,scope FROM developer_keys WHERE digest=? AND expires>?",
     )
     .bind(await fingerprint(raw), now)
     .first();
@@ -232,7 +232,7 @@ export async function manage(ctx, sql, owner, body) {
       typeof body.label !== "string" ||
       !body.label.trim() ||
       body.label.length > 48 ||
-      !["read", "run"].includes(body.scope)
+      !["read", "run", "worker"].includes(body.scope)
     )
       return fail("Choose a name and access level");
     const key = "lab_" + random();

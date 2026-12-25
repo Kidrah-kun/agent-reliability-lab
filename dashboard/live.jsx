@@ -1,3 +1,4 @@
+import { Local } from "./local.jsx";
 import { Guide, Developer, RunTools } from "./developer.jsx";
 import { Suites } from "./suites.jsx";
 import {
@@ -429,6 +430,7 @@ export function Workspace({ ui }) {
           Register agent
         </button>
       </div>
+      {hosted && <Local api={api} />}
       {tools && <Developer api={api} />}
       <Guide index={index} hosted={hosted} />
       {error && !form && <p role="alert">{error}</p>}

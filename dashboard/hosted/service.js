@@ -1,3 +1,4 @@
+import { local } from "./local.js";
 import { builtin } from "./domains.js";
 import { pack, simulate, targets, compileSuite } from "./policy.js";
 import {
@@ -34,7 +35,7 @@ function grade(name, trial, i, cases, revision) {
 }
 const welcome = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Agent Lab</title>
 <style>body{background:#171b33;color:#fff;font:17px/1.6 system-ui;margin:0;display:grid;place-items:center;min-height:100dvh}main{max-width:600px;padding:36px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.07}p{color:#c7cce3}a{display:inline-block;color:#211c40;background:#c7beff;font-weight:650;padding:12px 20px;text-decoration:none;border-radius:10px;margin:16px 0}b{font-size:22px}small{display:block;color:#b7bed6}</style>
-<main><b>Agent Lab</b><h1>What happens when your agent retries?</h1><p>Test a JavaScript policy across 52 synthetic scenarios in refunds, e-commerce, customer support, calendar, email and database workflows. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Code runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small><p><a href="/docs">Public API docs</a></p></main></html>`;
+<main><b>Agent Lab</b><h1>What happens when your agent retries?</h1><p>Connect a local Python agent or test a JavaScript policy across 52 synthetic scenarios in refunds, e-commerce, customer support, calendar, email and database workflows. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Python runs locally. JavaScript runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small><p><a href="/docs">Public API docs</a></p></main></html>`;
 function html(body) {
   return new Response(body, {
     headers: {
@@ -51,9 +52,9 @@ export async function handle(request, env, shell, isolate, engines) {
     method = request.method;
   if (path === "/healthz" && method === "GET") {
     await env.DB.prepare(
-      "SELECT revision FROM agents,request_limits,runs,schedules,developer_keys,shared_reports LIMIT 0",
+      "SELECT agents.revision FROM agents,request_limits,runs,schedules,local_workers,local_jobs,developer_keys,shared_reports LIMIT 0",
     ).first();
-    return json({ status: "ok", version: "0.8.0" });
+    return json({ status: "ok", version: "0.9.0" });
   }
   const now = Math.floor(Date.now() / 1000);
   const ctx = {
@@ -74,7 +75,10 @@ export async function handle(request, env, shell, isolate, engines) {
   const external = path.startsWith("/v1/");
   const key = external ? await identity(request, env.DB, now) : null;
   if (external && !key) return fail("Invalid or expired API key", 401);
-  if (external && method !== "GET" && key.scope !== "run")
+  const workerRoute = path.startsWith("/v1/local/");
+  if (key?.scope === "worker" && !workerRoute)
+    return fail("Worker key only", 403);
+  if (external && method !== "GET" && key.scope !== "run" && !workerRoute)
     return fail("Run scope required", 403);
   const owner = external
     ? key.owner
@@ -108,13 +112,14 @@ export async function handle(request, env, shell, isolate, engines) {
   const sql = (q, ...params) => env.DB.prepare(q).bind(owner, ...params);
 
   // Atomic fixed windows survive deletion of agents or runs. At most three rows per owner.
-  const bucket =
-    method === "GET"
+  const bucket = workerRoute
+    ? "worker"
+    : method === "GET"
       ? "reads"
       : ["/v1/runs", "/api/runs"].includes(path)
         ? "starts"
         : "writes";
-  const limit = { reads: 240, starts: 10, writes: 90 }[bucket];
+  const limit = { worker: 240, reads: 240, starts: 10, writes: 90 }[bucket];
   const tick = await sql(
     `INSERT INTO request_limits(owner,bucket,start,hits) VALUES (?,?,?,1)
     ON CONFLICT(owner,bucket) DO UPDATE SET start=excluded.start,
@@ -132,6 +137,8 @@ export async function handle(request, env, shell, isolate, engines) {
         headers: { ...security, "Retry-After": String(60 - (now % 60)) },
       },
     );
+  if (workerRoute || path === "/api/local" || path.startsWith("/api/local/"))
+    return local(ctx, sql, owner, key);
   if (method === "GET" && path === "/api/access")
     return manage(ctx, sql, owner);
   if (external && method === "GET" && path === "/v1/agents")

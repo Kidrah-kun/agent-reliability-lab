@@ -1,3 +1,4 @@
+import { localTest } from "./local-test.mjs";
 import { DatabaseSync } from "node:sqlite";
 import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
@@ -9,6 +10,7 @@ const db = new DatabaseSync(":memory:");
 db.exec(readFileSync("hosted/drizzle/0000_lab.sql", "utf8"));
 db.exec(readFileSync("hosted/drizzle/0001_limits.sql", "utf8"));
 db.exec(readFileSync("hosted/drizzle/0002_workspace.sql", "utf8"));
+db.exec(readFileSync("hosted/drizzle/0003_workers.sql", "utf8"));
 const env = {
   AGENT_LAB_TICK: "test-trigger",
   DB: {
@@ -99,6 +101,7 @@ try {
         throw e;
       });
   };
+  await localTest({ p, btn, call, url });
   await register("baseline", "Faulty baseline");
   await start(1, "completed");
   await register("policy", "Custom JavaScript");

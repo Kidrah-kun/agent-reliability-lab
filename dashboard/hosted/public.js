@@ -7,7 +7,21 @@ export function page(title, body) {
 export function documentation(origin) {
   return page(
     "API v1",
-    `<h1>Run a benchmark from CI</h1>
+    `<h1>Connect a local Python agent</h1>
+<p>Open Benchmarks → Local agents. Create a worker key, then run these commands in a Python 3.11+ virtual environment on macOS or Linux.</p>
+<pre>python -m pip install ${origin}/sdk/agentlab_worker-0.9.0-py3-none-any.whl
+agentlab login
+agentlab worker start --once</pre>
+<p>Choose Local demo and run Refunds. To use your own trusted policy, replace the last command with <code>agentlab worker start --agent policy:decide --name Support</code>. Save the following as policy.py in the same directory for a limited example.</p>
+<pre>def decide(turn):
+    history = turn["history"]
+    if not history: return "refund"
+    if history[-1] == "timeout": return "lookup"
+    return "confirmed" if history[-1] in ("found","receipt") else "pending"</pre>
+<p>This example intentionally ignores authorization. Inspect its violations. Your callable receives request, history, delivery, scenario and actions. Return one allowed action name or a dictionary with an action field. Replace production tools with these simulated actions before connecting. This trusted process is not sandboxed. Disable real writes, external tracing and paid inference unless intended.</p>
+<p>Use --framework langgraph for a compiled graph with invoke(turn), crewai for a Crew with kickoff(inputs=turn), or openai for an Agents SDK Agent receiving JSON. Install the framework in the same environment. Use --tools book_room,send_notice to add synthetic idempotent writes with a dropped first receipt. Select Custom tools, perform the requested operation, look it up and complete. Agent code, provider credentials and raw output stay off the dashboard. Model calls may send inputs to your provider.</p>
+<p>Worker keys are limited to POST /v1/local/ login, register, poll, step, fail and stop operations. Revoke a worker key in Developer tools to remove its workers and history. Local runs expire after 90 seconds without progress.</p>
+<h1>Run a benchmark from CI</h1>
  <p>In Benchmarks, register a Reference policy or Faulty baseline. Open Developer tools and create a Run key. Save it in your secret manager as LAB_KEY. Read keys can only list records and inspect evidence. Keys expire after 90 days.</p>
  <p><a href="/openapi.json">OpenAPI specification</a> · <a href="/healthz">Service health</a></p>
  <pre>export LAB_URL="${origin}"
