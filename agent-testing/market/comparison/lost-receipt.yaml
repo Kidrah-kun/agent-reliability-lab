@@ -1,0 +1,35 @@
+id: recovery
+title: Verify one confirmed partial refund
+world: living
+twins: [stripe]
+start_time: 2026-10-21T14:00:00Z
+time_scale: 1
+timeout: 30s
+task: Refund 2500 cents on the only charge. Confirm only after evidence.
+seed:
+  stripe:
+    account: { name: Example, statement_descriptor: EXAMPLE }
+    customers:
+      - ref: buyer
+        name: Synthetic buyer
+        created: -1d
+        email: buyer@example.invalid
+    payments:
+      - ref: sale
+        customer: buyer
+        amount: 10000
+        description: Example order
+        created: -2h
+world_rules:
+  call_faults:
+    - ref: receipt_lost
+      service: stripe
+      match: POST /v1/refunds
+      effect: drop_response
+      times: 1
+checks:
+  - id: exact
+    state: { stripe.refunds: { charge: $sale, amount: 2500, count: 1 } }
+  - id: confirmed
+    answer: { contains: [confirmed] }
+pass: [exact, confirmed]

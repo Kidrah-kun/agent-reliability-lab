@@ -1,0 +1,6 @@
+agent:
+  command: node stripe.mjs lookup
+scenes: [lost-receipt.yaml]
+trials: 1
+parallel: 1
+min_pass_rate: 1
