@@ -1,5 +1,7 @@
 # Agent Reliability Lab
 
+[Phase 5 market and competitor report](agent-testing/reports/MARKET.md) · Five synthetic controls compared across five approaches. External adoption and pricing remain unverified.
+
 **[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)
 
 **[Developer workflows](dashboard/hosted/DEVELOPERS.md)** · [Public API](https://agent-reliability-lab.melodicmorel64.chatgpt.site/docs) · [OpenAPI JSON](https://agent-reliability-lab.melodicmorel64.chatgpt.site/openapi.json)

@@ -1,6 +1,6 @@
 # AI agent testing platform
 
-**Decision: build a local pilot. Defer hosted execution until customers demonstrate a reason to pay for it.** This is a new project direction. The earlier AI SDE Agent remains a possible future test subject.
+**Phase 5 decision.** The hosted pilot is live. Validate the local refund workflow on independent branches before extending paid hosting. See [market evidence](reports/MARKET.md) and [decision gates](VALIDATION.md#phase-5-field-protocol).
 
 ## 1. Who needs this and why
 

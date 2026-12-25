@@ -1,4 +1,6 @@
-# Pilot guide · SDK 0.4.0
+# Pilot guide · SDK 0.8.0
+
+See the [field protocol](VALIDATION.md#phase-5-field-protocol) for timing, independent review and follow-up. Arrange approved access to the private package before starting.
 
 **Purpose.** Reproduce one support-agent regression in a disposable branch. Start in advisory mode. Use fictional data, fake tools and a trusted adapter only. Do not supply production credentials or point tools at real services.
 

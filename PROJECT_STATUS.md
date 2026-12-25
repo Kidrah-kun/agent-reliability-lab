@@ -1,6 +1,6 @@
 # AI Agent Reliability Testing Platform — project handoff
 
-**Last checked 2026-12-25 · SDK 0.8.0 · Hosted pilot deployed · M5 pilot-ready · Awaiting two independent teams**
+**Last checked 2026-12-25 · SDK 0.8.0 · Hosted pilot deployed · Phase 5 discovery · M5 pilot-ready · Awaiting two independent teams**
 
 If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
@@ -106,7 +106,8 @@ B1 measures repeatability of scripted fixtures only. It says nothing about produ
 
 ## Commercial track
 
-- [ ] Compare the same incident hands-on using plain pytest, AgentProbe and Ancha where compatible. Record unsupported cases, setup minutes, second-case authoring time and debugging effort.
+- [x] [Phase 5 market report](agent-testing/reports/MARKET.md), [20 uncontacted leads](agent-testing/market/PROSPECTS.md) and synthetic comparison with pytest, AgentProbe, AgentProof and Ancha.
+- [ ] Next, obtain outreach authorization for the first six leads and arrange approved SDK access. Follow the [field protocol](agent-testing/VALIDATION.md#phase-5-field-protocol). Measure external setup, second-case authoring and diagnosis against the incumbent.
 - [ ] Interview 10 qualified teams. Seek four recent relevant problems and two willing pilot teams. Ask for evidence of current workarounds. User approval required for external outreach.
 - [ ] Measure B5 and B6. If teams prefer existing runners, evaluate distributing a fixture pack instead.
 - [ ] Require two requests for the same shared feature and one concrete paid pilot commitment before investing in SaaS. No market adoption or willingness to pay has been verified.
@@ -149,3 +150,5 @@ For each future session append date, changes, checks and measurements, remaining
 
 
 **2026-12-25 — Phase 4.** Published version 0.8.0 on the existing public site with additive D1 migration 0002. GitHub and Sites share a dedicated dispatcher credential. Hourly Actions checks are enabled. Users opt in to daily or weekly built-in benchmarks. [Verification evidence](agent-testing/reports/BENCHMARKS.md) covers Docker-enabled sh verify.sh (46/46), installed pilot_smoke.py, npm test, npm run test:hosted, live health, public docs, unauthorized access, manual scheduler dispatch and closed PR #1. The seeded defect reduced 52/52 to 51/52 and the same comment returned to 52/52 after the fix. No test code from the PR was merged. Next perform signed-in acceptance using separate live accounts, including a key-backed run, report revocation and a real scheduled occurrence. M5 and B5–B6 still need external evidence.
+
+**2026-12-25 — Phase 5 discovery.** Reviewed public workflow, pricing and evaluation sources. From agent-testing/ ran python -m pytest -q market/comparison/controls.py in a temporary Python 3.12 environment (20 passed). Ran ancha --local run --on local -n 1 for each of five strategies twice, including a clean rerun with the repository scene. Initial checks accepted premature confirmation. Regraded with check_trace.py, which rejected it and preserved the other four decisions. See the [reproduction guide](agent-testing/market/comparison/README.md). All approaches can handle these inputs with suitable rules. python3 -m unittest discover -s tests -q ran 46 checks, 45 passed and the opt-in Docker image test skipped. No evidence yet of developer time saved. No outreach, external trials, purchase decisions, deployment or production traffic. B5/B6 remain open. Next step is approval for the first six discovery invitations.

@@ -55,3 +55,23 @@ For market sizing, count reachable teams that actually meet the technical and wo
 ## Evidence log
 
 Copy [the template](pilot-log-template.csv) to pilot-log.csv and use it, one row per team per check-in. Keep identities and commercial details private. Use synthetic descriptions only. A recurring scheduled job alone does not count as adoption. Ask who read the report and what they decided.
+
+## Phase 5 field protocol
+
+[Market findings](reports/MARKET.md) · [Prospects and questions](market/PROSPECTS.md) · [Synthetic comparison](market/comparison/README.md) · [SDK guide](PILOT.md)
+
+**Before recruiting.** Obtain outreach authorization. Start with three technical and three commercial leads from the report. Use the invitation above. Count distinct teams approached, replies, qualified interviews, pilots started and pilots finished. Record declines and blockers. Review after ten business days. If fewer than ten qualify, expand sourcing and keep conclusions open.
+
+**Qualify before the demo.** Count a team once if it owns a support workflow with an order write in production, staging or a documented rollout blocked by reliability concerns, and can describe its release process. Record technical eligibility separately for Python, fake tool injection, disposable branch and named reviewer. Include teams content with their current solution. Require a concrete incident or costly workaround in the past 90 days with frequency, time or cost evidence to count as pain. Seek 4/10 with pain and two scheduled branch sessions. Exclude tutorials and related deployments from independent demand counts.
+
+**B5 · Test reliance on a real branch.** Arrange approved SDK access first. Agree on expected labels and a second case with the policy owner. Compare the existing runner and Lab with the same synthetic fixtures. Alternate which goes first by team. Start timing at installation, stop when a reviewer can identify the affected action, broken rule and next step without coaching. Record elapsed time, active minutes, assistance and abandoned attempts. Change the timeout to before commit for a second case or use an agreed policy change. Record authoring and diagnosis minutes for each runner separately. Target two independent teams within 60 minutes each, all critical seeded failures detected and zero safe paths blocked. An uncovered result is incomplete. Investigate any disagreement before enabling release blocking.
+
+**B6 · Measure voluntary return.** For three consecutive weeks check for a team-initiated review in each team, what changed and whether they would remove the check. Require at least one retained regression or changed release decision across both teams and resolution of critical disputes. Exclude automated schedules, founder-run demos and unreviewed reruns. Compare the time saved with review and maintenance cost. If both teams prefer the existing runner, test the same policy as a fixture pack.
+
+**Ask for a budget decision.** After a useful result, show the buyer the free local option and the same written offer for each eligible team. Example draft, unsent and subject to approval.
+
+> For $200 total, we’ll help one team test one synthetic refund workflow for four weeks, agree on critical cases, review results weekly and provide a final regression report. Model costs are excluded. The pilot ends automatically. Would you authorize this from an existing budget? If so, who approves it and when could it start? If you decline, what will you use instead?
+
+Log offers made, declined, pending, accepted in writing with owner/price/date, invoiced, paid and renewed separately. Record the reason for each decline. Two independent requests for the same shared workflow and one written commitment justify a limited experiment. Cash received validates that pilot only. If a shared feature is used, offer a separate $99/team/month continuation without weekly consulting at week four. This is a proposed price test. Require an actual repeat payment and positive contribution after support and infrastructure before expanding. Check usage and retention at days 30 and 60. If no one buys after five qualified offers, pause that offer and review objections.
+
+**Measurement.** Use one private log row per team, method and check-in. Put the method in current_tool, use reviewer_action for diagnosis minutes and decisions, and buyer_commitment for the stage. Keep commercial documents and identifying details outside Git. Report counts with denominators for trials per qualified team, repeat use per started trial, paid teams per offer and renewals per completed paid pilot. Report missing denominators as unknown. Never combine research participants and customers in one adoption figure.
