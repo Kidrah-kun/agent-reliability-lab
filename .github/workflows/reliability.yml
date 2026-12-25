@@ -53,6 +53,7 @@ jobs:
         with:
           python-version: '3.13'
       - run: npm ci
+      - run: python3 ../worker/smoke.py
       - run: npm test && npm run test:hosted
   benchmark:
     runs-on: ubuntu-latest
