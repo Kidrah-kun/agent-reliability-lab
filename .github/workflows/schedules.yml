@@ -1,0 +1,23 @@
+name: Dispatch due benchmarks
+on:
+  schedule:
+    - cron: '17 * * * *'
+  workflow_dispatch:
+permissions: {}
+concurrency: agent-lab-tick
+jobs:
+  dispatch:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 4
+    steps:
+      - name: Process bounded batches of due schedules
+        env:
+          TRIGGER: ${{ secrets.AGENT_LAB_TICK }}
+        run: |
+          test -n "$TRIGGER"
+          for i in {1..10}; do
+            result=$(curl --fail-with-body --silent --show-error --max-time 18 -X POST -H "X-Lab-Tick: $TRIGGER" https://agent-reliability-lab.melodicmorel64.chatgpt.site/internal/tick)
+            echo "$result" | jq -e '{processed,failed}'
+            if [[ $(jq -r '.processed' <<< "$result") -lt 8 ]]; then break; fi
+          done

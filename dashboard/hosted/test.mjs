@@ -8,7 +8,9 @@ import service from "../dist/server/index.js";
 const db = new DatabaseSync(":memory:");
 db.exec(readFileSync("hosted/drizzle/0000_lab.sql", "utf8"));
 db.exec(readFileSync("hosted/drizzle/0001_limits.sql", "utf8"));
+db.exec(readFileSync("hosted/drizzle/0002_workspace.sql", "utf8"));
 const env = {
+  AGENT_LAB_TICK: "test-trigger",
   DB: {
     prepare(q) {
       if (q.includes("LIMIT 0")) return { first: () => db.prepare(q).get() };
@@ -264,6 +266,140 @@ try {
   } finally {
     Date.now = clock;
   }
+  assert.equal((await fetch(url + "/docs")).status, 200);
+  assert.ok(
+    (await (await fetch(url + "/openapi.json")).json()).paths["/v1/runs"].post,
+  );
+  await btn("Developer tools").click();
+  await p.getByLabel("Key name").fill("Read only");
+  await btn("Create key").click();
+  const field = p.getByLabel("Save this key now. It is shown once.");
+  const read = await field.inputValue();
+  assert.ok(/^lab_[a-f0-9]{64}$/.test(read));
+  await btn("Done").click();
+  const api = (key, path, body) =>
+    fetch(url + "/v1" + path, {
+      headers: {
+        authorization: "Bearer " + key,
+        "content-type": "application/json",
+      },
+      method: body ? "POST" : "GET",
+      body: body ? JSON.stringify(body) : undefined,
+    });
+  assert.equal((await api("bad", "/runs")).status, 401);
+  assert.equal((await api(read, "/runs", {})).status, 403);
+  assert.equal((await api(read, "/runs/7")).status, 200);
+  assert.equal((await api(read, "/agents")).status, 200);
+  const access = async () => (await call("alice", "/access")).json();
+  const k = (await access()).keys[0];
+  assert.ok(!JSON.stringify(k).includes(read));
+  assert.notEqual(
+    db.prepare("SELECT digest FROM developer_keys WHERE id=?").get(k.id).digest,
+    read,
+  );
+  assert.equal(
+    (await call("bob", "/keys/" + k.id + "/delete", {})).status,
+    404,
+  );
+  const key = (
+    await (await call("bob", "/keys", { scope: "run", label: "CI" })).json()
+  ).key;
+  assert.equal((await api(key, "/runs/7")).status, 404);
+  assert.equal((await api(key, "/runs", { agent: 1 })).status, 409);
+  assert.equal(
+    (await api(key, "/runs", { agent: bob.id, domain: "constructor" })).status,
+    400,
+  );
+  for (const domain of [
+    "refund",
+    "ecommerce",
+    "calendar",
+    "email",
+    "database",
+    "support",
+  ]) {
+    const res = await api(key, "/runs", { agent: bob.id, domain, repeats: 2 });
+    assert.equal(res.status, 201);
+    const entry = await res.json();
+    assert.equal(entry.passed, domain === "refund" ? 24 : 16);
+    const rows = await (await api(key, "/runs/" + entry.id)).json();
+    assert.equal(rows.length, entry.passed);
+    assert.ok(rows.every((r) => r.verdict.result === "pass"));
+  }
+  await btn("Inspect #7").click();
+  await p.getByText("Share or schedule this run", { exact: true }).click();
+  await btn("Create public link").click();
+  const link = await p.getByLabel("Report link").inputValue();
+  const shared = await (await fetch(link)).text();
+  assert.ok(
+    shared.includes("8 of 8") &&
+      !shared.includes("Mailbox") &&
+      !shared.includes("source") &&
+      !shared.includes("revision"),
+  );
+  assert.equal((await call("bob", "/shares", { run: 7 })).status, 404);
+  const next = await (await call("alice", "/shares", { run: 7 })).json();
+  assert.equal((await fetch(link)).status, 404);
+  assert.equal((await fetch(url + next.path)).status, 200);
+  await btn("Schedule benchmark").click();
+  await p.getByText(/Scheduled. First due/).waitFor();
+  const job = (await access()).schedules[0];
+  assert.equal(
+    (await call("alice", "/schedules", { run: 8, period: 86400 })).status,
+    409,
+  );
+  assert.equal(
+    (await call("bob", "/schedules/" + job.id + "/delete", {})).status,
+    404,
+  );
+  const tick = (token = "test-trigger") =>
+    fetch(url + "/internal/tick", {
+      method: "POST",
+      headers: { "x-lab-tick": token },
+    });
+  assert.equal((await tick("bad")).status, 401);
+  assert.equal((await (await tick()).json()).processed, 0);
+  db.prepare("UPDATE schedules SET next_at=? WHERE id=?").run(
+    Math.floor(clock() / 1000) - 86401,
+    job.id,
+  );
+  const batches = await Promise.all(
+    [tick(), tick()].map(async (r) => (await r).json()),
+  );
+  assert.equal(
+    batches.reduce((n, r) => n + r.processed, 0),
+    1,
+  );
+  assert.ok(batches.every((r) => r.failed === 0));
+  const scheduled = (await access()).schedules[0];
+  assert.ok(scheduled.next_at > clock() / 1000);
+  const scheduledRows = await (
+    await api(read, "/runs/" + scheduled.outcome.slice(5))
+  ).json();
+  assert.equal(scheduledRows.length, 8);
+  assert.equal(
+    (await call("alice", "/schedules/" + job.id + "/delete", {})).status,
+    200,
+  );
+  assert.equal(
+    (await call("alice", "/shares/" + next.id + "/delete", {})).status,
+    200,
+  );
+  assert.equal((await fetch(url + next.path)).status, 404);
+  assert.equal(
+    (await call("alice", "/keys/" + k.id + "/delete", {})).status,
+    200,
+  );
+  assert.equal((await api(read, "/runs")).status, 401);
+  try {
+    Date.now = () => clock() + 91 * 86400000;
+    assert.equal((await api(key, "/runs")).status, 401);
+  } finally {
+    Date.now = clock;
+  }
+  console.log(
+    "Phase 4 passed keys, scopes, report rotation, expiry, revocation, public docs and scheduler concurrency.",
+  );
   console.log(
     "Hosted checks passed: sign-in boundary, private records, cross-account denial, action replay, isolated custom policy, timeout, comparison and cancellation",
   );

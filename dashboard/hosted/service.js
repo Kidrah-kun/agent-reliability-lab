@@ -1,6 +1,13 @@
 import { builtin } from "./domains.js";
 import { pack, simulate, targets, compileSuite } from "./policy.js";
-const suite = "refund-actions-v1";
+import {
+  suite,
+  specFor,
+  fingerprint,
+  identity,
+  publicRoute,
+  manage,
+} from "./portal.js";
 const security = {
   "Cache-Control": "private, no-store",
   "X-Content-Type-Options": "nosniff",
@@ -11,19 +18,6 @@ function json(obj, status = 200) {
   return Response.json(obj, { status, headers: security });
 }
 const fail = (error, status = 400) => json({ error }, status);
-async function fingerprint(code) {
-  return Array.from(
-    new Uint8Array(
-      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)),
-    ),
-    (b) => b.toString(16).padStart(2, "0"),
-  ).join("");
-}
-function specFor(key) {
-  if (key === suite) return null;
-  if (!key.startsWith("custom-v1:")) throw Error("Unknown benchmark revision");
-  return JSON.parse(key.slice(10));
-}
 function grade(name, trial, i, cases, revision) {
   if (
     !Array.isArray(trial?.choices) ||
@@ -40,7 +34,7 @@ function grade(name, trial, i, cases, revision) {
 }
 const welcome = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Agent Lab</title>
 <style>body{background:#171b33;color:#fff;font:17px/1.6 system-ui;margin:0;display:grid;place-items:center;min-height:100dvh}main{max-width:600px;padding:36px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.07}p{color:#c7cce3}a{display:inline-block;color:#211c40;background:#c7beff;font-weight:650;padding:12px 20px;text-decoration:none;border-radius:10px;margin:16px 0}b{font-size:22px}small{display:block;color:#b7bed6}</style>
-<main><b>Agent Lab</b><h1>What happens when your agent retries?</h1><p>Test a JavaScript policy across 52 synthetic scenarios in refunds, e-commerce, customer support, calendar, email and database workflows. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Code runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small></main></html>`;
+<main><b>Agent Lab</b><h1>What happens when your agent retries?</h1><p>Test a JavaScript policy across 52 synthetic scenarios in refunds, e-commerce, customer support, calendar, email and database workflows. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Code runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small><p><a href="/docs">Public API docs</a></p></main></html>`;
 function html(body) {
   return new Response(body, {
     headers: {
@@ -51,18 +45,44 @@ function html(body) {
     },
   });
 }
-export async function handle(request, env, shell, isolate) {
+export async function handle(request, env, shell, isolate, engines) {
   const url = new URL(request.url),
     path = url.pathname,
     method = request.method;
   if (path === "/healthz" && method === "GET") {
     await env.DB.prepare(
-      "SELECT revision FROM agents,request_limits,runs LIMIT 0",
+      "SELECT revision FROM agents,request_limits,runs,schedules,developer_keys,shared_reports LIMIT 0",
     ).first();
-    return json({ status: "ok", version: "0.7.0" });
+    return json({ status: "ok", version: "0.8.0" });
   }
-  const owner = request.headers.get("oai-authenticated-user-id");
-  if (!owner || !request.headers.get("oai-authenticated-user-email")) {
+  const now = Math.floor(Date.now() / 1000);
+  const ctx = {
+    request,
+    env,
+    path,
+    url,
+    method,
+    now,
+    html,
+    json,
+    fail,
+    engines,
+    grade,
+  };
+  const visible = await publicRoute(ctx);
+  if (visible) return visible;
+  const external = path.startsWith("/v1/");
+  const key = external ? await identity(request, env.DB, now) : null;
+  if (external && !key) return fail("Invalid or expired API key", 401);
+  if (external && method !== "GET" && key.scope !== "run")
+    return fail("Run scope required", 403);
+  const owner = external
+    ? key.owner
+    : request.headers.get("oai-authenticated-user-id");
+  if (
+    !owner ||
+    (!external && !request.headers.get("oai-authenticated-user-email"))
+  ) {
     if (path === "/" && method === "GET") return html(welcome);
     return fail("Sign in again", 401);
   }
@@ -80,15 +100,20 @@ export async function handle(request, env, shell, isolate) {
       },
     });
   if (
-    request.headers.get("X-Lab") !== "hosted" ||
-    (method !== "GET" && request.headers.get("Origin") !== url.origin)
+    !external &&
+    (request.headers.get("X-Lab") !== "hosted" ||
+      (method !== "GET" && request.headers.get("Origin") !== url.origin))
   )
     return fail("Invalid request origin", 403);
   const sql = (q, ...params) => env.DB.prepare(q).bind(owner, ...params);
-  const now = Math.floor(Date.now() / 1000);
+
   // Atomic fixed windows survive deletion of agents or runs. At most three rows per owner.
   const bucket =
-    method === "GET" ? "reads" : path === "/api/runs" ? "starts" : "writes";
+    method === "GET"
+      ? "reads"
+      : ["/v1/runs", "/api/runs"].includes(path)
+        ? "starts"
+        : "writes";
   const limit = { reads: 240, starts: 10, writes: 90 }[bucket];
   const tick = await sql(
     `INSERT INTO request_limits(owner,bucket,start,hits) VALUES (?,?,?,1)
@@ -107,9 +132,34 @@ export async function handle(request, env, shell, isolate) {
         headers: { ...security, "Retry-After": String(60 - (now % 60)) },
       },
     );
-  const route = path.match(
-    /^\/api\/runs\/(\d{1,12})(?:\/(finish|cancel|fail))?$/,
-  );
+  if (method === "GET" && path === "/api/access")
+    return manage(ctx, sql, owner);
+  if (external && method === "GET" && path === "/v1/agents")
+    return json(
+      (
+        await sql(
+          "SELECT id,name,target,revision FROM agents WHERE owner=? ORDER BY id DESC",
+        ).all()
+      ).results,
+    );
+  if (external && method === "GET" && path === "/v1/runs")
+    return json(
+      (
+        await sql(
+          "SELECT id,agent,started,repeats,done,passed,CASE WHEN state='running' AND started<? THEN 'interrupted' ELSE state END AS state,suite FROM runs WHERE owner=? ORDER BY id DESC",
+          now - 120,
+        ).all()
+      ).results.map((r) => ({ ...r, benchmark: specFor(r.suite) })),
+    );
+  if (
+    external &&
+    !(method === "GET" && /^\/v1\/runs\/\d{1,12}$/.test(path)) &&
+    !(method === "POST" && path === "/v1/runs")
+  )
+    return fail("Unknown resource", 404);
+  const route = path
+    .replace(/^\/v1\//, "/api/")
+    .match(/^\/api\/runs\/(\d{1,12})(?:\/(finish|cancel|fail))?$/);
   if (method === "GET" && path === "/api") {
     const [agents, runs] = await env.DB.batch([
       sql(
@@ -163,6 +213,8 @@ export async function handle(request, env, shell, isolate) {
   } catch {
     return fail("Invalid JSON");
   }
+  const action = await manage(ctx, sql, owner, body);
+  if (action) return action;
   const deletion = path.match(/^\/api\/(agents|runs)\/(\d{1,12})\/delete$/);
   if (deletion) {
     const id = Number(deletion[2]);
