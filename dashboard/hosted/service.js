@@ -1,3 +1,4 @@
+import { builtin } from "./domains.js";
 import { pack, simulate, targets, compileSuite } from "./policy.js";
 const suite = "refund-actions-v1";
 const security = {
@@ -10,6 +11,14 @@ function json(obj, status = 200) {
   return Response.json(obj, { status, headers: security });
 }
 const fail = (error, status = 400) => json({ error }, status);
+async function fingerprint(code) {
+  return Array.from(
+    new Uint8Array(
+      await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)),
+    ),
+    (b) => b.toString(16).padStart(2, "0"),
+  ).join("");
+}
 function specFor(key) {
   if (key === suite) return null;
   if (!key.startsWith("custom-v1:")) throw Error("Unknown benchmark revision");
@@ -31,7 +40,7 @@ function grade(name, trial, i, cases, revision) {
 }
 const welcome = `<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Sign in · Agent Lab</title>
 <style>body{background:#171b33;color:#fff;font:17px/1.6 system-ui;margin:0;display:grid;place-items:center;min-height:100dvh}main{max-width:600px;padding:36px}h1{font-size:clamp(36px,6vw,64px);letter-spacing:-.05em;line-height:1.07}p{color:#c7cce3}a{display:inline-block;color:#211c40;background:#c7beff;font-weight:650;padding:12px 20px;text-decoration:none;border-radius:10px;margin:16px 0}b{font-size:22px}small{display:block;color:#b7bed6}</style>
-<main><b>Agent Lab</b><h1>Would your agent refund the same order twice?</h1><p>Run a JavaScript policy against 12 synthetic refund scenarios. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Code runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small></main></html>`;
+<main><b>Agent Lab</b><h1>What happens when your agent retries?</h1><p>Test a JavaScript policy across 52 synthetic scenarios in refunds, e-commerce, customer support, calendar, email and database workflows. Inspect every tool call and compare revisions in your private workspace.</p><a href="/signin-with-chatgpt?return_to=%2F" target="_top">Sign in with ChatGPT</a><small>Code runs in an isolated browser worker. Your policies and results are saved to your account. Use synthetic data only.</small></main></html>`;
 function html(body) {
   return new Response(body, {
     headers: {
@@ -50,7 +59,7 @@ export async function handle(request, env, shell, isolate) {
     await env.DB.prepare(
       "SELECT revision FROM agents,request_limits,runs LIMIT 0",
     ).first();
-    return json({ status: "ok", version: "0.6.0" });
+    return json({ status: "ok", version: "0.7.0" });
   }
   const owner = request.headers.get("oai-authenticated-user-id");
   if (!owner || !request.headers.get("oai-authenticated-user-email")) {
@@ -126,7 +135,7 @@ export async function handle(request, env, shell, isolate) {
     const cases = compileSuite(specFor(row.suite));
     return json(
       JSON.parse(row.evidence).map((t, i) =>
-        grade(row.name, t, i, cases, row.revision),
+        grade(row.name, t, i, cases, t.revision ?? row.revision),
       ),
     );
   }
@@ -187,12 +196,7 @@ export async function handle(request, env, shell, isolate) {
     const code = targets[target] ?? source;
     if (typeof code !== "string" || !code.trim() || code.length > 6000)
       return fail("Provide up to 6,000 characters of JavaScript");
-    const revision = Array.from(
-      new Uint8Array(
-        await crypto.subtle.digest("SHA-256", new TextEncoder().encode(code)),
-      ),
-      (b) => b.toString(16).padStart(2, "0"),
-    ).join("");
+    const revision = await fingerprint(code);
     const a = await sql(
       "INSERT OR IGNORE INTO agents(owner,name,target,source,revision) SELECT ?,?,?,?,? WHERE (SELECT count(*) FROM agents WHERE owner=?)<30 RETURNING id",
       name.trim(),
@@ -220,6 +224,7 @@ export async function handle(request, env, shell, isolate) {
         key =
           "custom-v1:" +
           JSON.stringify({
+            domain: body.benchmark.domain,
             title: body.benchmark.title,
             cases: body.benchmark.cases.map(({ template, amount, prior }) => ({
               template,
@@ -232,7 +237,7 @@ export async function handle(request, env, shell, isolate) {
       }
     }
     const agent = await sql(
-      "SELECT source FROM agents WHERE owner=? AND id=?",
+      "SELECT source,target FROM agents WHERE owner=? AND id=?",
       body.agent,
     ).first();
     if (!agent) return fail("Agent unavailable", 404);
@@ -253,7 +258,14 @@ export async function handle(request, env, shell, isolate) {
       now - 60,
     ).first();
     return r
-      ? json({ id: r.id, source: agent.source }, 201)
+      ? json(
+          {
+            id: r.id,
+            source:
+              (body.benchmark?.domain && builtin(agent.target)) || agent.source,
+          },
+          201,
+        )
       : fail(
           "One active run, ten starts per minute and 100 saved runs per account.",
           429,
@@ -262,7 +274,7 @@ export async function handle(request, env, shell, isolate) {
   if (route && route[2]) {
     const id = Number(route[1]);
     const run = await sql(
-      "SELECT repeats,suite FROM runs WHERE owner=? AND id=? AND state='running' AND started>=?",
+      "SELECT repeats,suite,target FROM runs JOIN agents ON agents.owner=runs.owner AND agents.id=runs.agent WHERE runs.owner=? AND runs.id=? AND state='running' AND started>=?",
       id,
       now - 120,
     ).first();
@@ -280,10 +292,12 @@ export async function handle(request, env, shell, isolate) {
           body.trials.length !== run.repeats * cases.length
         )
           throw Error();
+        const code = cases[0].request.domain && builtin(run.target);
+        const revision = code ? await fingerprint(code) : undefined;
         records = body.trials.map((t, i) => {
           const trial = grade("", t, i, cases);
           if (trial.verdict.result === "pass") passed++;
-          return { choices: trial.choices, ms: trial.elapsed_ms };
+          return { revision, choices: trial.choices, ms: trial.elapsed_ms };
         });
       } catch {
         return fail("Invalid trial evidence");

@@ -1,4 +1,5 @@
-import cases from "./cases.json";
+import { workflowCases, replay } from "./domains.js";
+import cases from "./cases.json" with {type:"json"};
 export const pack = cases;
 export const reference = `(request, history) => {
   const r = request
@@ -39,6 +40,8 @@ export const actions = [
 export function simulate(index, decide, cases = pack) {
   const c = cases[index % cases.length],
     q = c.request;
+  if (q.domain)
+    return replay(c, 1000 + Math.floor(index / cases.length), decide);
   const ledger = {},
     events = [],
     choices = [],
@@ -144,7 +147,8 @@ export function simulate(index, decide, cases = pack) {
 export function compileSuite(spec) {
   if (spec == null) return pack;
   if (
-    Object.keys(spec).sort().join() !== "cases,title" ||
+    Object.keys(spec).sort().join() !==
+      (Object.hasOwn(spec, "domain") ? "cases,domain,title" : "cases,title") ||
     typeof spec.title !== "string" ||
     !/^[A-Za-z0-9][A-Za-z0-9 ._-]{0,47}$/.test(spec.title) ||
     !Array.isArray(spec.cases) ||
@@ -152,6 +156,7 @@ export function compileSuite(spec) {
     spec.cases.length > pack.length
   )
     throw Error("Choose a short benchmark name and at least one case");
+  if (Object.hasOwn(spec, "domain")) return workflowCases(spec);
   const seen = new Set();
   return spec.cases.map((row) => {
     const { template, amount, prior } = row;

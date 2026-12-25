@@ -1108,3 +1108,69 @@ article header {
 .launch header button {
   min-height: 32px;
 }
+.suitePicker {
+  margin: 0 0 22px;
+}
+.suitePicker > div {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  padding-bottom: 12px;
+  border-bottom: 1px solid #dfe2ef;
+}
+.suitePicker button {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 10px 12px;
+  color: #454e69;
+  font-size: 13px;
+  font-weight: 550;
+  border-radius: 8px;
+}
+.suitePicker button:hover {
+  background: #e7e9f6;
+}
+.suitePicker button[aria-pressed="true"] {
+  color: #fff;
+  background: #5143c8;
+}
+.suitePicker p {
+  color: #545d78;
+  font-size: 14px;
+  line-height: 1.55;
+  margin: 12px 0 0;
+  max-width: 84ch;
+}
+.domainChecks {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 245px), 1fr));
+  gap: 12px;
+  margin-top: 20px;
+}
+.domainChecks label {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  cursor: pointer;
+}
+.domainChecks input {
+  accent-color: #5143c8;
+}
+.facts span {
+  overflow-wrap: anywhere;
+}
+@media (max-width: 600px) {
+  .suitePicker > div {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .suitePicker button {
+    padding: 9px 5px;
+    font-size: 12px;
+    gap: 5px;
+  }
+  .suitePicker button svg {
+    width: 14px;
+  }
+}

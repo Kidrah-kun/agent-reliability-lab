@@ -43,7 +43,7 @@ Select ollama:qwen2.5:1.5b when registering. The default Ollama port is 11434. O
 
 ## Execution and storage
 
-- One run executes at a time with 12 synthetic scenarios and one to five repeats. Each trial uses a supervised subprocess with at most ten tool calls. The deadline is five seconds for Python and 60 seconds for Ollama. Repeat IDs map to seeds starting at 1000 for Ollama. The Python adapter determines its own randomness.
+- One run executes at a time with up to 12 synthetic scenarios from the [selected suite](../agent-testing/reports/domains/README.md) and one to five repeats. Each trial uses a supervised subprocess with at most ten tool calls. The deadline is five seconds for Python and 60 seconds for Ollama. Repeat IDs map to seeds starting at 1000 for Ollama. The Python adapter determines its own randomness.
 - Completed means the runner finished, even when the agent violated policy. A worker error stops the run and stores the failure. Cancel stops further work. A hard restart marks an unfinished run interrupted. Partial runs with evidence remain inspectable but cannot serve as baselines.
 - Comparisons require matching suite fingerprints, repeat counts and aligned scenario/seed pairs. Improved and regressed count changes between passing and nonpassing. Latency includes worker startup.
 - The default database is output/lab.sqlite relative to the working directory. It contains run names, adapter identifiers, statuses, arguments and synthetic evidence. Keep it and exports private. Stop the server before copying the database. The repository ignores the default working data.

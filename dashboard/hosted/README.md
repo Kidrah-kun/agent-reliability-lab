@@ -4,6 +4,10 @@
 
 [Create a custom benchmark, export JSON and reuse the definition](../../agent-testing/RELEASE.md)
 
+## Domain selection
+
+Choose a suite before running or registering a custom policy. The five new suites have eight cases each. Their [action contract and results](../../agent-testing/reports/domains/README.md) describe the available tools. Built-in targets automatically use the matching domain logic, including registrations created before version 0.7. Custom source stays unchanged. Register another custom policy to switch contracts. The refund example below applies to Refunds.
+
 ## First comparison
 
 1. Register **Faulty baseline** under a unique name. Start one repeat and keep the tab open.

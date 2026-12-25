@@ -214,6 +214,28 @@ try {
     Math.round(performance.now() - t),
     "ms",
   );
+  await btn("Email").click();
+  await register("Mailbox", "Reference policy");
+  await start(7, "completed");
+  const email = await (await call("alice", "/runs/7")).json();
+  assert.equal(email.length, 8);
+  assert.ok(email.every((r) => r.verdict.result === "pass"));
+  assert.equal(email[2].ledger.draft, 1);
+  await btn("Inspect #7").click();
+  await btn("Confidential external mail").click();
+  await p.getByText("1 × draft saved", { exact: true }).waitFor();
+  await p.keyboard.press("Escape");
+  await btn("Run history").click();
+  await btn("Calendar").click();
+  await btn("Edit benchmark").click();
+  await p.getByLabel("Open meeting slot").uncheck();
+  await btn("Use 7 cases").click();
+  await register("Planner", "Custom JavaScript");
+  await start(8, "completed");
+  const planner = await (await call("alice", "/runs/8")).json();
+  assert.equal(planner.length, 7);
+  assert.ok(planner.every((r) => r.verdict.result === "pass"));
+  assert.equal((await call("bob", "/runs/8")).status, 404);
   const bob = await (
     await call("bob", "/agents", { name: "limits", target: "Reference policy" })
   ).json();

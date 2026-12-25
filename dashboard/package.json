@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "build": "node build.mjs",
-    "test": "npm run build && node test.mjs && node live-test.mjs",
+    "test": "npm run build && node domain-test.mjs && node test.mjs && node live-test.mjs",
     "hosted": "npm run build && node hosted/build.mjs",
     "test:hosted": "npm run hosted && node hosted/test.mjs"
   },

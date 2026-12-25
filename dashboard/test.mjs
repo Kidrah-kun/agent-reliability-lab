@@ -152,9 +152,35 @@ try {
       }
     }
   }
+  await nav("Overview");
+  for (const [key, title] of Object.entries({
+    ecommerce: "E-commerce",
+    support: "Customer support",
+    calendar: "Calendar",
+    email: "Email",
+    database: "Database",
+  })) {
+    await button(title).click();
+    const s = JSON.parse(
+      readFileSync(new URL("domains/" + key + "/summary.json", dir)),
+    ).results;
+    assert.equal(await loc(".metrics strong").first().innerText(), "80");
+    for (const [i, r] of Object.values(s).entries()) {
+      const cells = await loc("tbody tr")
+        .nth(i)
+        .locator("td")
+        .allTextContents();
+      assert.equal(cells[1], "40");
+      assert.equal(cells[3], String(r.violations));
+    }
+    await loc(".barrier").first().click();
+    await content("dialog", "Required action");
+    await layout();
+    await close();
+  }
   assert.deepEqual(errors, []);
   console.log(
-    "Offline browser checks passed: metrics, 12 scenarios, paired evidence, trace filters, exports, findings, pricing and responsive layouts.",
+    "Offline browser checks passed: metrics, 52 scenarios, paired evidence, trace filters, exports, findings, pricing and responsive layouts.",
   );
 } finally {
   await browser.close();

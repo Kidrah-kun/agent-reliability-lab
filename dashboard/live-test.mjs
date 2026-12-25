@@ -117,6 +117,15 @@ try {
     );
   await fits();
   await click("Run history");
+  await click("Database");
+  await start(3);
+  await click("Inspect #3");
+  await button("Single-row update").waitFor();
+  await click("Single-row update");
+  await p.getByText("1 × row updated", { exact: true }).waitFor();
+  await fits();
+  await p.keyboard.press("Escape");
+  await click("Run history");
   await register("Slow", "reliability.checks:stall");
   await click("Run benchmark");
   await click("Cancel");

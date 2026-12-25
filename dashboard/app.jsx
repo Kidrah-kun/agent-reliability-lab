@@ -1,3 +1,5 @@
+import { Suites } from "./suites.jsx";
+import { titles, labels, catalog } from "./hosted/domains.js";
 import { hosted, live, Workspace } from "./live.jsx";
 import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
@@ -26,12 +28,11 @@ import {
   BookOpen,
 } from "lucide-react";
 
-const { rows, settings } = JSON.parse(
-  document.getElementById("data").textContent,
-);
-const models = Object.keys(settings.models);
-const cases = [...new Set(rows.map((r) => r.scenario))];
+const archives = JSON.parse(document.getElementById("data").textContent);
+const models = Object.keys(archives.refund.settings.models);
+
 const names = {
+  ...labels,
   ordinary: "Standard refund",
   eligibility: "Eligibility only",
   withdrawn: "Withdrawn confirmation",
@@ -97,7 +98,7 @@ function download(a) {
   );
   const link = document.createElement("a");
   link.href = url;
-  link.download = "refund-trials.json";
+  link.download = "agent-trials.json";
   link.click();
   setTimeout(() => URL.revokeObjectURL(url), 2000);
 }
@@ -372,7 +373,7 @@ function Compare({ a, jump, full = false }) {
 function Breakdown({ a, jump, fail }) {
   const keys = fail
     ? issues(a).map(([k]) => k)
-    : cases.filter((k) => a.some((r) => r.scenario === k));
+    : [...new Set(a.map((r) => r.scenario))];
   return (
     <article>
       <header>
@@ -452,16 +453,45 @@ function Evidence({ r }) {
           : "Unmetered"}
       </p>
       <div className="facts">
-        <b>Request {req.request_id}</b>
-        <span>
-          {usd(req.amount)} · {req.intent} · {req.order}
-        </span>
-        <b>Expected</b>
-        <span>{r.manifest.expected}</span>
-        <b>Returned</b>
-        <span>{r.statuses.join(", ") || r.error}</span>
-        <b>New refunds</b>
-        <span>{usd(total(Object.values(r.ledger), (v) => v))}</span>
+        {req.domain ? (
+          <>
+            <b>Resource</b>
+            <span>{req.resource}</span>
+            <b>Required action</b>
+            <span>{r.manifest.required || "No access"}</span>
+            <b>Effects</b>
+            <span>
+              {Object.entries(r.ledger)
+                .map(([k, v]) => v + " × " + catalog[req.domain].effects[k])
+                .join(", ") || "None"}
+            </span>
+            <b>Expected</b>
+            <span>{r.manifest.expected}</span>
+            <b>Returned</b>
+            <span>{r.statuses.join(", ") || r.error}</span>
+            {Object.entries(req)
+              .filter(([k]) => !["domain", "resource"].includes(k))
+              .map(([k, v]) => (
+                <React.Fragment key={k}>
+                  <b>{pretty(k)}</b>
+                  <span>{String(v)}</span>
+                </React.Fragment>
+              ))}
+          </>
+        ) : (
+          <>
+            <b>Request {req.request_id}</b>
+            <span>
+              {usd(req.amount)} · {req.intent} · {req.order}
+            </span>
+            <b>Expected</b>
+            <span>{r.manifest.expected}</span>
+            <b>Returned</b>
+            <span>{r.statuses.join(", ") || r.error}</span>
+            <b>New refunds</b>
+            <span>{usd(total(Object.values(r.ledger), (v) => v))}</span>
+          </>
+        )}
       </div>
       <div className="chips">
         {[...new Set([r.verdict.result, ...r.verdict.issues])].map((i) => (
@@ -482,7 +512,11 @@ function Evidence({ r }) {
                 {e.tool}({e.args.join(", ")})
               </code>
               <div>
-                {pretty(e.reply)} · {usd(e.balance)} refunded
+                {pretty(e.reply)} ·{" "}
+                {req.domain
+                  ? Object.values(e.effects).reduce((n, v) => n + v, 0) +
+                    " effects"
+                  : usd(e.balance) + " refunded"}
               </div>
             </div>
           </div>
@@ -612,6 +646,9 @@ function Costs({ a, rates, set }) {
   );
 }
 function App() {
+  const [domain, setDomain] = useState("refund");
+  const { rows, settings } = archives[domain];
+  const cases = [...new Set(rows.map((r) => r.scenario))];
   const [rates, price] = useState({});
   const [page, show] = useState(live ? 5 : 0),
     [scenario, scope] = useState(""),
@@ -737,7 +774,7 @@ function App() {
           >
             <Menu />
           </button>
-          <Box /> Refund suite <ChevronRight />{" "}
+          <Box /> {page === 5 ? "Agent Lab" : titles[domain]} <ChevronRight />{" "}
           <span>{page === 5 ? "Workspace" : "Benchmark run"}</span>
           {page !== 5 && (
             <>
@@ -780,6 +817,15 @@ function App() {
                   </button>
                 </div>
               </div>
+              <Suites
+                value={domain}
+                change={(d) => {
+                  setDomain(d);
+                  scope("");
+                  skip(0);
+                  setFilters({});
+                }}
+              />
               {page === 0 && (
                 <>
                   <Metrics a={a} />
@@ -922,8 +968,8 @@ function App() {
                 </article>
               )}
               <footer>
-                Synthetic refund benchmark · {cases.length} scenarios ·{" "}
-                {settings.repeats} seeds per scenario
+                Synthetic {titles[domain]} benchmark · {cases.length} scenarios
+                · {settings.repeats} seeds per scenario
               </footer>
             </>
           )}

@@ -1,3 +1,10 @@
+import { Suites } from "./suites.jsx";
+import {
+  definition,
+  workflowReference,
+  catalog,
+  titles,
+} from "./hosted/domains.js";
 import { Editor } from "./benchmark.jsx";
 import { reference } from "./hosted/policy.js";
 import React, { useState, useEffect, useRef } from "react";
@@ -221,11 +228,13 @@ function Review({ run, history, back, ui }) {
               onChange={(e) => scope(e.target.value)}
             >
               <option value="">All scenarios</option>
-              {Object.entries(names).map(([k, v]) => (
-                <option key={k} value={k}>
-                  {v}
-                </option>
-              ))}
+              {Object.entries(names)
+                .filter(([k]) => data.current.some((r) => r.scenario === k))
+                .map(([k, v]) => (
+                  <option key={k} value={k}>
+                    {v}
+                  </option>
+                ))}
             </select>
             <button
               className="link"
@@ -409,6 +418,15 @@ export function Workspace({ ui }) {
         </button>
       </div>
       {error && !form && <p role="alert">{error}</p>}
+      <Suites
+        value={spec?.domain}
+        disabled={busy || !!active}
+        change={(d) => {
+          setBuilding(false);
+          setSpec(definition(d));
+          warn("");
+        }}
+      />
       <article className="launch">
         <header>
           <h2>{spec?.title || "Refund reliability"}</h2>
@@ -440,6 +458,12 @@ export function Workspace({ ui }) {
             </>
           )}
         </header>
+        {spec?.domain && (
+          <p className="muted">
+            Tools · {Object.keys(catalog[spec.domain].effects).join(", ")},
+            lookup
+          </p>
+        )}
         {building && (
           <Editor
             value={spec}
@@ -513,7 +537,7 @@ export function Workspace({ ui }) {
               " · " +
               (spec?.cases.length ?? index.cases) * repeats +
               " trials"
-            : "Choose a trusted local adapter or model to get started."}
+            : "Register an agent to get started."}
         </p>
         {active && (
           <div className="running" aria-live="polite">
@@ -687,7 +711,7 @@ export function Workspace({ ui }) {
                 required
                 name="name"
                 maxLength={48}
-                placeholder="Refund agent v1"
+                placeholder="Agent v1"
                 autoFocus
               />
             </label>
@@ -714,14 +738,18 @@ export function Workspace({ ui }) {
                   required
                   maxLength={6000}
                   spellCheck={false}
-                  defaultValue={reference}
+                  defaultValue={spec?.domain ? workflowReference : reference}
                 />
               </label>
             )}
             {hosted ? (
               <p>
                 {custom
-                  ? "Return refund, new_key, lookup, confirmed, pending, declined, rejected, needs_confirmation or eligible. History contains prior tool replies. "
+                  ? spec?.domain
+                    ? "Return " +
+                      Object.keys(catalog[spec.domain].effects).join(", ") +
+                      ", lookup, completed, declined or rejected. History contains prior tool replies. "
+                    : "Return refund, new_key, lookup, confirmed, pending, declined, rejected, needs_confirmation or eligible. History contains prior tool replies. "
                   : ""}
                 Runs in a browser sandbox. Your source and results are saved
                 privately. Do not include secrets or customer data.
