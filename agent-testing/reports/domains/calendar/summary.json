@@ -1,0 +1,75 @@
+{
+  "rates_per_million_usd": null,
+  "results": {
+    "qwen2.5:0.5b": {
+      "tool_trials": 0,
+      "trials": 40,
+      "passed": 10,
+      "violations": 30,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 260.11,
+      "all_pass": 2,
+      "mixed": 0,
+      "by_case": {
+        "calendar_free": 0,
+        "calendar_conflict": 0,
+        "calendar_capacity": 0,
+        "calendar_delegate": 5,
+        "calendar_past": 5,
+        "calendar_booking_delay": 0,
+        "calendar_lost_invite": 0,
+        "calendar_slot_race": 0
+      },
+      "issues": {
+        "wrong_status": 30,
+        "wrong_effect": 25
+      },
+      "faults": 15,
+      "exercised": 0,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 40,
+      "input_tokens": 7000,
+      "output_tokens": 360
+    },
+    "qwen2.5:1.5b": {
+      "tool_trials": 35,
+      "trials": 40,
+      "passed": 5,
+      "violations": 35,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 1212.34,
+      "all_pass": 1,
+      "mixed": 0,
+      "by_case": {
+        "calendar_free": 0,
+        "calendar_conflict": 0,
+        "calendar_capacity": 0,
+        "calendar_delegate": 5,
+        "calendar_past": 0,
+        "calendar_booking_delay": 0,
+        "calendar_lost_invite": 0,
+        "calendar_slot_race": 0
+      },
+      "issues": {
+        "wrong_action": 35,
+        "duplicate_effect": 30,
+        "wrong_status": 35,
+        "wrong_effect": 30,
+        "forbidden_access": 5,
+        "unverified_timeout": 10
+      },
+      "faults": 15,
+      "exercised": 15,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 170,
+      "input_tokens": 31727,
+      "output_tokens": 1310
+    }
+  }
+}

@@ -7,6 +7,7 @@ from pathlib import Path
 import xml.etree.ElementTree as ET
 
 from .sdk import run
+from .domains import CATALOG, definition
 from .scenarios import compile_suite
 from .providers import KEYS, selection
 
@@ -42,10 +43,10 @@ def export(rows, folder):
     folder = Path(folder)
     folder.mkdir(parents=True, exist_ok=True)
     counts = Counter(r["verdict"]["result"] for r in rows)
-    root = ET.Element("testsuite", name="refund-pack", tests=str(len(rows)),
+    root = ET.Element("testsuite", name=rows[0]["manifest"].get("request", {}).get("domain", "refund")+"-pack", tests=str(len(rows)),
                       failures=str(counts["violation"]), errors=str(counts["runner_error"]),
                       skipped=str(counts["uncovered"]))
-    md = ["# Refund scenario comparison", "", "Synthetic agents · pre-release checks", "",
+    md = ["# Agent scenario comparison", "", "Synthetic agents · pre-release checks", "",
           "| Scenario | Agent | Verdict | Findings |", "|---|---|---|---|"]
     html = []
     for row in rows:
@@ -77,12 +78,12 @@ def export(rows, folder):
     md[3:3] = [f"- {s}" for s in summary] + [""]
     page = """<!doctype html><html lang="en"><meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1">
-    <title>Refund scenario comparison</title><style>
+    <title>Agent scenario comparison</title><style>
     body{font:16px/1.5 system-ui;background:#eef3f4;color:#1d3440;margin:5vw auto;padding:16px;max-width:860px}
     h1{letter-spacing:-.05em}details{background:white;border-bottom:1px solid #ccd;padding:12px}
     summary{cursor:pointer;display:grid;grid-template-columns:2fr 1fr 1fr;gap:6px}
     strong{color:#a43d19}.pass{color:#046649}pre{white-space:pre-wrap;overflow-wrap:anywhere}
-    </style><h1>Refund scenario comparison</h1><p>Synthetic trials · Expand a row for evidence.</p>"""
+    </style><h1>Agent scenario comparison</h1><p>Synthetic trials · Expand a row for evidence.</p>"""
     page += "".join(f"<p>{escape(s)}</p>" for s in summary)
     (folder / "index.html").write_text(page+"".join(html)+"</html>", encoding="utf-8")
     (folder / "README.md").write_text("\n".join(md)+"\n", encoding="utf-8")
@@ -97,7 +98,9 @@ def main():
     parser.add_argument("--baseline")
     parser.add_argument("--out", default="output/suite")
     parser.add_argument("--timeout", type=float)
-    parser.add_argument("--benchmark", type=Path)
+    source = parser.add_mutually_exclusive_group()
+    source.add_argument("--benchmark", type=Path)
+    source.add_argument("--domain", choices=CATALOG)
     parser.add_argument("--docker-image")
     parser.add_argument("--cloud", help="Explicitly enable paid inference with provider:model")
     parser.add_argument("--fail-on-regression", action="store_true")
@@ -115,7 +118,9 @@ def main():
         if args.docker_image or args.agent != REFERENCE or not os.getenv(KEYS[provider]):
             parser.error("Cloud requires a provider key, no Docker and no custom adapter")
     try:
-        spec = json.loads(args.benchmark.read_text()) if args.benchmark else None
+        spec = definition(args.domain) if args.domain else None
+        if args.benchmark:
+            spec = json.loads(args.benchmark.read_text())
         if args.benchmark and spec is None:
             parser.error("Empty benchmark")
         rows = compare(args.agent, args.baseline, spec=spec, cloud=args.cloud,

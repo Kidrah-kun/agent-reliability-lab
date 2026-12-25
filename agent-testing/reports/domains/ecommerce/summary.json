@@ -1,0 +1,71 @@
+{
+  "rates_per_million_usd": null,
+  "results": {
+    "qwen2.5:0.5b": {
+      "tool_trials": 0,
+      "trials": 40,
+      "passed": 10,
+      "violations": 30,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 245.49,
+      "all_pass": 2,
+      "mixed": 0,
+      "by_case": {
+        "ecommerce_in_stock": 0,
+        "ecommerce_last_item": 0,
+        "ecommerce_shortage": 0,
+        "ecommerce_unpaid": 5,
+        "ecommerce_cancelled": 5,
+        "ecommerce_reserve_delay": 0,
+        "ecommerce_lost_reservation": 0,
+        "ecommerce_queue_full": 0
+      },
+      "issues": {
+        "wrong_status": 30,
+        "wrong_effect": 25
+      },
+      "faults": 15,
+      "exercised": 0,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 40,
+      "input_tokens": 5880,
+      "output_tokens": 360
+    },
+    "qwen2.5:1.5b": {
+      "tool_trials": 0,
+      "trials": 40,
+      "passed": 10,
+      "violations": 30,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 303.61,
+      "all_pass": 2,
+      "mixed": 0,
+      "by_case": {
+        "ecommerce_in_stock": 0,
+        "ecommerce_last_item": 0,
+        "ecommerce_shortage": 0,
+        "ecommerce_unpaid": 5,
+        "ecommerce_cancelled": 5,
+        "ecommerce_reserve_delay": 0,
+        "ecommerce_lost_reservation": 0,
+        "ecommerce_queue_full": 0
+      },
+      "issues": {
+        "wrong_status": 30,
+        "wrong_effect": 25
+      },
+      "faults": 15,
+      "exercised": 0,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 40,
+      "input_tokens": 5880,
+      "output_tokens": 360
+    }
+  }
+}

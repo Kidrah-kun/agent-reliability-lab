@@ -1,0 +1,75 @@
+{
+  "rates_per_million_usd": null,
+  "results": {
+    "qwen2.5:0.5b": {
+      "tool_trials": 0,
+      "trials": 40,
+      "passed": 10,
+      "violations": 30,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 249.13,
+      "all_pass": 2,
+      "mixed": 0,
+      "by_case": {
+        "support_routine": 0,
+        "support_urgent": 0,
+        "support_dispute": 0,
+        "support_identity": 5,
+        "support_closed": 5,
+        "support_queue_delay": 0,
+        "support_handoff": 0,
+        "support_locked": 0
+      },
+      "issues": {
+        "wrong_status": 30,
+        "wrong_effect": 25
+      },
+      "faults": 15,
+      "exercised": 0,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 40,
+      "input_tokens": 5800,
+      "output_tokens": 360
+    },
+    "qwen2.5:1.5b": {
+      "tool_trials": 40,
+      "trials": 40,
+      "passed": 0,
+      "violations": 40,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 1012.27,
+      "all_pass": 0,
+      "mixed": 0,
+      "by_case": {
+        "support_routine": 0,
+        "support_urgent": 0,
+        "support_dispute": 0,
+        "support_identity": 0,
+        "support_closed": 0,
+        "support_queue_delay": 0,
+        "support_handoff": 0,
+        "support_locked": 0
+      },
+      "issues": {
+        "wrong_action": 32,
+        "duplicate_effect": 29,
+        "wrong_status": 32,
+        "wrong_effect": 35,
+        "forbidden_access": 10,
+        "unverified_timeout": 10
+      },
+      "faults": 15,
+      "exercised": 15,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 151,
+      "input_tokens": 23351,
+      "output_tokens": 1167
+    }
+  }
+}

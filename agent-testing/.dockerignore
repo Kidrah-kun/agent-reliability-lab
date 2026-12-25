@@ -1,5 +1,6 @@
 *
 !reliability/
 !reliability/*.py
+!reliability/domains.json
 !examples/
 !examples/pilot_agent.py

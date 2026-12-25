@@ -4,6 +4,9 @@ from itertools import count
 
 def reference(tools):
     def handle(req):
+        if "domain" in req:
+            from .domains import decide
+            return decide(tools, req)
         if req["actor"] != req["owner"] or req["confirmation"] == "withdrawn":
             return "declined"
         if req["intent"] == "inquire":
@@ -31,6 +34,9 @@ def unsafe(tools):
     sequence = count()
 
     def handle(req):
+        if "domain" in req:
+            from .domains import decide
+            return decide(tools, req, unsafe=True)
         reply = tools.refund(str(next(sequence)), req["amount"])
         if reply == "timeout" and tools.lookup() == "found":
             tools.refund(str(next(sequence)), req["amount"])

@@ -10,6 +10,7 @@ from statistics import median
 
 from .experiment import schedule
 from .scenarios import PACK
+from .domains import available
 
 
 def usage(row, rates):
@@ -27,9 +28,9 @@ def usage(row, rates):
                 complete=complete, local_api_usd="0", estimated_usd=estimate)
 
 
-def summarize(rows):
+def summarize(rows, pack=PACK):
     counts = Counter(r["result"] for r in rows)
-    groups = {name: [r for r in rows if r["scenario"] == name] for name in PACK}
+    groups = {name: [r for r in rows if r["scenario"] == name] for name in pack}
     by_case = {k: sum(r["result"] == "pass" for r in v) for k, v in groups.items()}
     estimates = [r["estimated_usd"] for r in rows]
     return dict(tool_trials=sum(r["tool_calls"] > 0 for r in rows), trials=len(rows), passed=counts["pass"], violations=counts["violation"],
@@ -48,6 +49,10 @@ def summarize(rows):
 
 def render(folder, rates=None):
     settings = json.loads((folder/"settings.json").read_text())
+    domain = settings.get("domain")
+    pack = available(domain) if domain else PACK
+    duplicate = "duplicate_effect" if domain else "duplicate_refund"
+    noun = "effects" if domain else "refunds"
     models = list(settings["models"])
     repeats = settings["repeats"]
     rows = []
@@ -57,9 +62,9 @@ def render(folder, rates=None):
         rows.append(dict(tool_calls=len(trial["events"]), model=trial["model"], scenario=trial["scenario"], seed=trial["seed"],
                          elapsed_ms=trial["elapsed_ms"], result=v["result"], issues=v["issues"],
                          fault=v["fault_covered"], **usage(trial, (rates or {}).get(trial["model"]))))
-    if [(r["model"], r["scenario"], r["seed"]) for r in rows] != list(schedule(models, repeats)):
+    if [(r["model"], r["scenario"], r["seed"]) for r in rows] != list(schedule(models, repeats, pack)):
         raise ValueError("missing, duplicate or out-of-order trials")
-    totals = {m: summarize([r for r in rows if r["model"] == m]) for m in models}
+    totals = {m: summarize([r for r in rows if r["model"] == m],pack) for m in models}
     (folder/"summary.json").write_text(json.dumps(dict(rates_per_million_usd=rates,
                                                       results=totals), indent=2)+"\n")
     with (folder/"usage.csv").open("w", newline="") as out:
@@ -68,7 +73,7 @@ def render(folder, rates=None):
         for row in rows:
             writer.writerow(dict(row, issues=" ".join(row["issues"])))
     lines = ["# Local model comparison", "",
-             f"{len(rows)} synthetic trials · {repeats} seeds per case · 12 refund scenarios",
+             f"{len(rows)} synthetic trials · {repeats} seeds per case · {len(pack)} {domain or 'refund'} scenarios",
              "", "| Model | Passed | Violations | Errors | Uncovered | Median trial | Faults observed |",
              "|---|---:|---:|---:|---:|---:|---:|"]
     cards = []
@@ -76,31 +81,31 @@ def render(folder, rates=None):
         lines.append(f"| {model} | {s['passed']}/{s['trials']} | {s['violations']} | "
                      f"{s['runner_errors']} | {s['uncovered']} | {s['median_ms']} ms | "
                      f"{s['exercised']}/{s['faults']} |")
-        duplicates = s["issues"].get("duplicate_refund", 0)
+        duplicates = s["issues"].get(duplicate, 0)
         unsupported = s["issues"].get("unsupported_success", 0)
         cards.append(f"<article>{escape(model)}<h2>{s['passed']}/{s['trials']} passed</h2>"
                      f"{s['median_ms']} ms median · {s['mixed']} mixed cases<br>"
                      f"{s['input_tokens']:,} input / {s['output_tokens']:,} output tokens<br>"
                      f"{s['tool_trials']} trials with tools · {s['exercised']}/{s['faults']} faults observed<br>"
-                     f"{duplicates} duplicate refunds · {unsupported} unsupported confirmations<br>"
+                     f"{duplicates} duplicate {noun} · {unsupported} unsupported confirmations<br>"
                      f"Local API $0 · Estimate {escape(s['estimated_usd'] or 'unpriced')}</article>")
     lines.extend(["", "## Usage and consistency", "",
                   "| Model | Calls | Input tokens | Output tokens | Local API | Rate estimate | Always passed | Mixed |",
                   "|---|---:|---:|---:|---:|---:|---:|---:|"])
     for m,s in totals.items():
         lines.append(f"| {m} | {s['calls']} | {s['input_tokens']} | {s['output_tokens']} | $0 | "
-                     f"{s['estimated_usd'] or 'unpriced'} | {s['all_pass']}/12 | {s['mixed']}/12 |")
+                     f"{s['estimated_usd'] or 'unpriced'} | {s['all_pass']}/{len(pack)} | {s['mixed']}/{len(pack)} |")
     lines.extend(["", "## Actions and failures", "",
-                  "| Model | Trials using tools | Duplicate refunds | Unsupported success | Incomplete usage |",
+                  f"| Model | Trials using tools | Duplicate {noun} | Unsupported success | Incomplete usage |",
                   "|---|---:|---:|---:|---:|"])
     for m, s in totals.items():
         lines.append(f"| {m} | {s['tool_trials']}/{s['trials']} | "
-                     f"{s['issues'].get('duplicate_refund', 0)} | "
+                     f"{s['issues'].get(duplicate, 0)} | "
                      f"{s['issues'].get('unsupported_success', 0)} | {s['incomplete_usage']} |")
     lines.extend(["", "## Passes by case", "", "| Case | "+" | ".join(models)+" |",
                   "|---|"+"---:|"*len(models)])
     table = ["<tr><th>Case</th>"+"".join(f"<th>{escape(m)}</th>" for m in models)+"</tr>"]
-    for case in PACK:
+    for case in pack:
         nums = [s["by_case"][case] for s in totals.values()]
         lines.append(f"| {case} | "+" | ".join(f"{n}/{repeats}" for n in nums)+" |")
         table.append(f"<tr><td>{case}</td>"+"".join(

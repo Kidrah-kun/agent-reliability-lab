@@ -12,7 +12,7 @@ on:
         description: Reviewed adapter in the offline image
       benchmark:
         type: choice
-        options: [full, recovery]
+        options: [full, recovery, ecommerce, support, calendar, email, database]
         default: full
         description: Benchmark pack
 permissions:
@@ -70,6 +70,7 @@ jobs:
           docker build -t lab:ci .
           opts=()
           if [[ "$BENCHMARK" = recovery ]]; then opts+=(--benchmark examples/recovery.json); fi
+          if [[ "$BENCHMARK" != full && "$BENCHMARK" != recovery ]]; then opts+=(--domain "$BENCHMARK"); fi
           python3 -m reliability.suite --docker-image lab:ci --agent "$AGENT" --baseline reliability.agents:reference --fail-on-regression "${opts[@]}"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         if: always()

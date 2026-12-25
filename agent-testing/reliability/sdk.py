@@ -9,6 +9,7 @@ import subprocess
 import sys
 import time
 
+from . import domains
 from .scenarios import Scenario, PACK, World, evaluate
 
 
@@ -26,9 +27,10 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
         docker_image=None):
     if not math.isfinite(timeout) or timeout <= 0 or type(max_calls) is not int or max_calls < 1:
         raise ValueError("positive finite budgets required")
-    case = scenario if isinstance(scenario, Scenario) else PACK[scenario]
+    case = scenario if isinstance(scenario, (Scenario, domains.Case)) else PACK[scenario]
     scenario = case.name
-    world = World(case)
+    domain = isinstance(case, domains.Case)
+    world = domains.Workflow(case) if domain else World(case)
     config = dict(adapter=adapter, request=case.request(), deliveries=case.deliveries,
                   concurrent=case.concurrent)
     usage = []
@@ -130,7 +132,7 @@ def run(adapter, scenario, *, timeout=5, max_calls=6, cancel=None, model_config=
                     time.sleep(.1)
                 else:
                     raise RuntimeError("Container cleanup failed for " + name)
-    verdict = evaluate(case, world.events, world.ledger, statuses)
+    verdict = (domains.evaluate if domain else evaluate)(case, world.events, world.ledger, statuses)
     if error:
         verdict["result"] = "runner_error"
     return dict(schema="agent-suite/1", revision=revision, adapter=adapter, scenario=scenario,

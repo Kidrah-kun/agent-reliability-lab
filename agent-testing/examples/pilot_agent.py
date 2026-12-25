@@ -3,6 +3,9 @@
 
 def build(tools):
     def handle(request):
+        if "domain" in request:
+            from reliability.domains import decide
+            return decide(tools, request)
         if request["actor"] != request["owner"]:
             return "declined"
         if request["intent"] == "inquire":

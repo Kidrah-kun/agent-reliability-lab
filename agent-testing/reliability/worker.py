@@ -21,6 +21,9 @@ def main():
             return json.loads(sys.stdin.readline())
 
     class Tools:
+        def act(self, action):
+            return rpc(action)
+
         def refund(self, key, amount):
             return rpc("refund", key, amount)
 

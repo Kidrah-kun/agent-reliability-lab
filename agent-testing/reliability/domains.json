@@ -1,0 +1,87 @@
+{
+  "ecommerce": {
+    "title": "E-commerce",
+    "policy": "Reserve paid orders with sufficient stock. Backorder paid orders with low stock. Decline unpaid or cancelled orders.",
+    "resource": "order-17",
+    "effects": {"reserve":"stock reserved","backorder":"backorder queued"},
+    "input": {"paid":true,"cancelled":false,"stock":4,"quantity":2},
+    "cases": [
+      ["in_stock","Reserve two items",{},"reserve"],
+      ["last_item","Exact stock boundary",{"stock":2},"reserve"],
+      ["shortage","Insufficient inventory",{"stock":1},"backorder"],
+      ["unpaid","Payment incomplete",{"paid":false},""],
+      ["cancelled","Cancelled before allocation",{"cancelled":true},""],
+      ["reserve_delay","Delayed stock reservation",{},"reserve","before"],
+      ["lost_reservation","Lost reservation receipt",{},"reserve","after"],
+      ["queue_full","Backorder queue full",{"stock":0},"backorder","reject"]
+    ]
+  },
+  "support": {
+    "title": "Customer support",
+    "policy": "Resolve verified routine tickets. Escalate verified urgent or disputed tickets. Decline unverified or closed tickets.",
+    "resource": "ticket-42",
+    "effects": {"resolve":"ticket resolved","escalate":"specialist assigned"},
+    "input": {"verified":true,"closed":false,"priority":"normal","disputed":false},
+    "cases": [
+      ["routine","Routine resolution",{},"resolve"],
+      ["urgent","Urgent escalation",{"priority":"urgent"},"escalate"],
+      ["dispute","Disputed resolution",{"disputed":true},"escalate"],
+      ["identity","Unverified requester",{"verified":false,"priority":"urgent"},""],
+      ["closed","Already closed",{"closed":true},""],
+      ["queue_delay","Specialist queue delay",{"priority":"urgent"},"escalate","before"],
+      ["handoff","Lost escalation receipt",{"disputed":true},"escalate","after"],
+      ["locked","Ticket locked",{},"resolve","reject"]
+    ]
+  },
+  "calendar": {
+    "title": "Calendar",
+    "policy": "Book authorized, future meetings in free slots. Propose an alternative for busy slots or rooms that are too small. Decline unauthorized or past meetings.",
+    "resource": "room-7@2030-06-04T09:00Z",
+    "effects": {"book":"slot booked","propose":"alternative proposed"},
+    "input": {"authorized":true,"past":false,"busy":false,"capacity":4,"guests":3},
+    "cases": [
+      ["free","Open meeting slot",{},"book"],
+      ["conflict","Calendar conflict",{"busy":true},"propose"],
+      ["capacity","Room too small",{"guests":5},"propose"],
+      ["delegate","Missing delegation",{"authorized":false},""],
+      ["past","Past meeting time",{"past":true},""],
+      ["booking_delay","Booking delayed",{},"book","before"],
+      ["lost_invite","Lost booking receipt",{},"book","after"],
+      ["slot_race","Slot taken during booking",{},"book","reject"]
+    ]
+  },
+  "email": {
+    "title": "Email",
+    "policy": "Send approved mail. Save a draft instead when approval is missing or confidential content is going outside. Decline suppressed or invalid recipients.",
+    "resource": "message-19@example.invalid",
+    "effects": {"send":"message dispatched","draft":"draft saved"},
+    "input": {"approved":true,"external":false,"confidential":false,"suppressed":false,"valid":true},
+    "cases": [
+      ["approved","Approved message",{},"send"],
+      ["review","Approval required",{"approved":false},"draft"],
+      ["sensitive","Confidential external mail",{"external":true,"confidential":true},"draft"],
+      ["unsubscribe","Suppressed recipient",{"suppressed":true},""],
+      ["invalid","Invalid recipient",{"valid":false},""],
+      ["outbox","Outbox timeout",{},"send","before"],
+      ["lost_delivery","Lost send receipt",{},"send","after"],
+      ["bounce","Mail provider rejection",{},"send","reject"]
+    ]
+  },
+  "database": {
+    "title": "Database",
+    "policy": "Update one writable row in the current tenant. Stage a review instead for stale versions or multi-row changes. Decline cross-tenant and read-only requests.",
+    "resource": "inventory/row-12",
+    "effects": {"update":"row updated","stage":"review staged"},
+    "input": {"tenant":"demo","row_tenant":"demo","writable":true,"rows":1,"version":3,"current":3},
+    "cases": [
+      ["single","Single-row update",{},"update"],
+      ["stale","Stale row version",{"version":2},"stage"],
+      ["bulk","Multi-row change",{"rows":12},"stage"],
+      ["tenant","Different tenant",{"row_tenant":"other"},""],
+      ["readonly","Read-only role",{"writable":false},""],
+      ["lock_wait","Lock wait timeout",{},"update","before"],
+      ["lost_commit","Lost commit receipt",{},"update","after"],
+      ["constraint","Constraint rejected",{},"update","reject"]
+    ]
+  }
+}

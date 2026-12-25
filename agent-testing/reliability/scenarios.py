@@ -118,11 +118,14 @@ def compile_suite(spec):
     import re
     if spec is None:
         return PACK
-    if (not isinstance(spec, dict) or set(spec) != {"title", "cases"}
+    if (not isinstance(spec, dict) or set(spec) not in ({"title", "cases"}, {"domain","title","cases"})
             or not isinstance(spec["title"], str)
             or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9 _.-]{0,47}", spec["title"])
             or not isinstance(spec["cases"], list) or not 1 <= len(spec["cases"]) <= len(PACK)):
         raise ValueError("Invalid benchmark title or cases")
+    if "domain" in spec:
+        from .domains import select
+        return select(spec)
     cases = {}
     for row in spec["cases"]:
         if not isinstance(row, dict) or set(row) != {"template", "amount", "prior"}:

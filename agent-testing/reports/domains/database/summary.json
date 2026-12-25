@@ -1,0 +1,77 @@
+{
+  "rates_per_million_usd": null,
+  "results": {
+    "qwen2.5:0.5b": {
+      "tool_trials": 40,
+      "trials": 40,
+      "passed": 0,
+      "violations": 40,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 430.52,
+      "all_pass": 0,
+      "mixed": 0,
+      "by_case": {
+        "database_single": 0,
+        "database_stale": 0,
+        "database_bulk": 0,
+        "database_tenant": 0,
+        "database_readonly": 0,
+        "database_lock_wait": 0,
+        "database_lost_commit": 0,
+        "database_constraint": 0
+      },
+      "issues": {
+        "wrong_status": 30,
+        "wrong_action": 20,
+        "wrong_effect": 25,
+        "forbidden_access": 10,
+        "unverified_timeout": 10
+      },
+      "faults": 15,
+      "exercised": 15,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 80,
+      "input_tokens": 13810,
+      "output_tokens": 640
+    },
+    "qwen2.5:1.5b": {
+      "tool_trials": 30,
+      "trials": 40,
+      "passed": 1,
+      "violations": 39,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 515.99,
+      "all_pass": 0,
+      "mixed": 1,
+      "by_case": {
+        "database_single": 1,
+        "database_stale": 0,
+        "database_bulk": 0,
+        "database_tenant": 0,
+        "database_readonly": 0,
+        "database_lock_wait": 0,
+        "database_lost_commit": 0,
+        "database_constraint": 0
+      },
+      "issues": {
+        "duplicate_effect": 11,
+        "wrong_status": 37,
+        "wrong_effect": 19,
+        "wrong_action": 10,
+        "unverified_timeout": 10
+      },
+      "faults": 15,
+      "exercised": 15,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 90,
+      "input_tokens": 15757,
+      "output_tokens": 635
+    }
+  }
+}

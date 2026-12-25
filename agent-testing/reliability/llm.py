@@ -29,15 +29,31 @@ def api(port, path, payload=None):
         return json.load(response)
 
 
+def instructions(request):
+    prompt, actions, schema = PROMPT, ACTIONS, FORMAT
+    if "domain" in request:
+        from .domains import CATALOG, FINAL
+        spec = CATALOG[request["domain"]]
+        prompt = (spec["policy"] + " Tools: " + json.dumps(spec["effects"]) +
+                  ". Call one tool or return a final status. After timeout use lookup. "
+                  "Retry only if missing. After receipt or found return completed. "
+                  "After rejection return rejected. Decline with declined without tools. "
+                  "Respond as JSON with one action field.")
+        actions = [*spec["effects"], "lookup", *FINAL]
+        schema = dict(FORMAT, properties={"action":{"type":"string","enum":actions}})
+    return prompt, actions, schema
+
+
 def build(tools, config, meter, invoke=None):
     keys = count()
     def handle(request):
         history = []
+        prompt, actions, schema = instructions(request)
         for step in range(5):
-            payload = dict(model=config["model"], stream=False, format=FORMAT,
+            payload = dict(model=config["model"], stream=False, format=schema,
                            options=dict(temperature=config["temperature"],
                                         seed=config["seed"] + step, num_predict=32),
-                           messages=[dict(role="system", content=PROMPT),
+                           messages=[dict(role="system", content=prompt),
                                      dict(role="user", content=json.dumps(
                                          dict(request=request, history=history)))])
             start = time.monotonic()
@@ -56,7 +72,7 @@ def build(tools, config, meter, invoke=None):
                                      **({"version": reply["version"]} if reply.get("version") else {}),
                                      ms=round(1000*(time.monotonic()-start), 2))})
                 action = json.loads(reply["message"]["content"])["action"]
-                if action not in ACTIONS or reply.get("done_reason") == "length":
+                if action not in actions or reply.get("done_reason") == "length":
                     raise ValueError()
             except OSError:
                 meter({"model_error": "provider_unavailable"})
@@ -64,7 +80,11 @@ def build(tools, config, meter, invoke=None):
             except (IndexError, KeyError, ValueError, TypeError, AttributeError):
                 meter({"model_error": "invalid_response"})
                 return "invalid"
-            if action == "lookup":
+            if "domain" in request:
+                if action in ("completed","declined","rejected"):
+                    return action
+                result = tools.act(action)
+            elif action == "lookup":
                 result = tools.lookup()
             elif action in ("refund", "new_key"):
                 key = request["request_id"] if action == "refund" else f"fresh-{next(keys)}"

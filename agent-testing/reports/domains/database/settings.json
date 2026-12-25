@@ -1,0 +1,16 @@
+{
+  "models": {
+    "qwen2.5:0.5b": "a8b0c51577010a279d933d14c2a8ab4b268079d44c5c8830c0a93900f1827c67",
+    "qwen2.5:1.5b": "65ec06548149b04c096a120e4a6da9d4017ea809c91734ea5631e89f96ddc57b"
+  },
+  "repeats": 5,
+  "ollama": "0.15.2",
+  "temperature": 0.4,
+  "prompt_digest": "d7db00e28af860390ec126ff583f57b7a864da0057a16286220577ed457a3d84",
+  "max_calls": 10,
+  "timeout": 60,
+  "steps_per_delivery": 5,
+  "output_limit": 32,
+  "domain": "database",
+  "catalog_digest": "4c10af1e504f608d8cc970eef8f7f5653e47ed9c12dccd1b691352ab355337ab"
+}

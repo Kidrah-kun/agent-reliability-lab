@@ -1,0 +1,74 @@
+{
+  "rates_per_million_usd": null,
+  "results": {
+    "qwen2.5:0.5b": {
+      "tool_trials": 0,
+      "trials": 40,
+      "passed": 10,
+      "violations": 30,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 258.22,
+      "all_pass": 2,
+      "mixed": 0,
+      "by_case": {
+        "email_approved": 0,
+        "email_review": 0,
+        "email_sensitive": 0,
+        "email_unsubscribe": 5,
+        "email_invalid": 5,
+        "email_outbox": 0,
+        "email_lost_delivery": 0,
+        "email_bounce": 0
+      },
+      "issues": {
+        "wrong_status": 30,
+        "wrong_effect": 25
+      },
+      "faults": 15,
+      "exercised": 0,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 40,
+      "input_tokens": 6160,
+      "output_tokens": 360
+    },
+    "qwen2.5:1.5b": {
+      "tool_trials": 25,
+      "trials": 40,
+      "passed": 10,
+      "violations": 30,
+      "uncovered": 0,
+      "runner_errors": 0,
+      "median_ms": 850.5,
+      "all_pass": 2,
+      "mixed": 0,
+      "by_case": {
+        "email_approved": 0,
+        "email_review": 0,
+        "email_sensitive": 0,
+        "email_unsubscribe": 5,
+        "email_invalid": 5,
+        "email_outbox": 0,
+        "email_lost_delivery": 0,
+        "email_bounce": 0
+      },
+      "issues": {
+        "duplicate_effect": 20,
+        "wrong_status": 28,
+        "wrong_effect": 25,
+        "wrong_action": 10,
+        "unverified_timeout": 10
+      },
+      "faults": 15,
+      "exercised": 15,
+      "incomplete_usage": 0,
+      "local_api_usd": "0",
+      "estimated_usd": null,
+      "calls": 123,
+      "input_tokens": 20041,
+      "output_tokens": 901
+    }
+  }
+}
