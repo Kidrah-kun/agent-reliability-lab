@@ -1,0 +1,77 @@
+name: PR regression evidence
+on:
+  pull_request:
+    types: [opened, synchronize, reopened, ready_for_review]
+permissions:
+  contents: read
+concurrency:
+  group: evidence-${{ github.event.pull_request.number }}
+  cancel-in-progress: true
+jobs:
+  compare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    outputs:
+      total: ${{ steps.result.outputs.total }}
+      base: ${{ steps.result.outputs.base }}
+      head: ${{ steps.result.outputs.head }}
+      lost: ${{ steps.result.outputs.lost }}
+      fixed: ${{ steps.result.outputs.fixed }}
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.base.sha }}
+          path: base
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1
+        with:
+          ref: ${{ github.event.pull_request.head.sha }}
+          path: head
+          persist-credentials: false
+      - run: |
+          docker build -t lab:base base/agent-testing
+          docker build -t lab:head head/agent-testing
+      - id: result
+        working-directory: base/agent-testing
+        run: python3 pr_compare.py
+  comment:
+    needs: compare
+    if: always() && !cancelled() && github.event.pull_request.head.repo.full_name == github.repository && github.actor != 'dependabot[bot]'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    permissions:
+      pull-requests: write
+    steps:
+      - name: Update one evidence comment without checking out PR code
+        env:
+          GH_TOKEN: ${{ github.token }}
+          NUMBER: ${{ github.event.pull_request.number }}
+          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
+          COUNTS: ${{ toJSON(needs.compare.outputs) }}
+        run: |
+          python3 - <<'PY'
+          import os, re, json, subprocess
+          env = os.environ
+          root = "repos/" + env["GITHUB_REPOSITORY"]
+          number = env["NUMBER"]
+          def gh(path, *args):
+              return json.loads(subprocess.check_output(["gh","api",root+path,*args]))
+          pr = gh("/pulls/"+number)
+          if pr["head"]["sha"] != env["HEAD_SHA"] or pr["state"]!="open":
+              raise SystemExit(0)
+          marker = "<!-- agent-lab-regression-v1 -->"
+          data = json.loads(env["COUNTS"])
+          text = "Comparison incomplete. Inspect the job logs before merging."
+          if (all(re.fullmatch(r"[0-9]{1,5}",data.get(k,"")) for k in ("base","head","total"))
+                  and all(re.fullmatch(r"[a-z0-9_,]{0,3000}",data.get(k,"")) for k in ("lost","fixed"))):
+              lost = data.get("lost") or "none"
+              fixed = data.get("fixed") or "none"
+              text = (f"Passing cases changed from **{data['base']}/{data['total']}** to **{data['head']}/{data['total']}**.\n\n"
+                      f"Regressions · `{lost}`\n\nImprovements · `{fixed}`")
+          body = (marker+"\n### Agent Lab · "+env["HEAD_SHA"][:10]+"\n\n"+text+
+                  "\n\n[Workflow evidence]("+env["GITHUB_SERVER_URL"]+"/"+env["GITHUB_REPOSITORY"]+"/actions/runs/"+env["GITHUB_RUN_ID"]+")")
+          endpoint="/issues/"+number+"/comments"
+          pages=gh(endpoint+"?per_page=100","--paginate","--slurp")
+          old=next((c["id"] for page in pages for c in page if c["user"]["login"]=="github-actions[bot]" and c["body"].startswith(marker)),None)
+          gh("/issues/comments/"+str(old) if old else endpoint,"-X","PATCH" if old else "POST","-f","body="+body)
+          PY
