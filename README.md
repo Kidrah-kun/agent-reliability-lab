@@ -1,5 +1,9 @@
 # Agent Reliability Lab
 
+**[Explore the interactive report](https://agent-reliability-lab-three.vercel.app/)** · [Trial data](agent-testing/reports/domains/README.md) · [Run a new benchmark](dashboard/LIVE.md)
+
+The report opens without sign-in. Select **Execution traces** to compare what a model requested with what the tool actually did. The six suites contain 520 recorded synthetic trials.
+
 A refund provider times out. Did the payment fail, or did the receipt get lost? This Python SDK and web dashboard test whether an agent checks the ledger before retrying a refund.
 
 The lab records attempted actions, actual side effects and rule violations separately. Compare two policies on synthetic scenarios, inspect the first point where they diverge and export evidence as JSON, HTML, Markdown or JUnit XML.
