@@ -123,3 +123,7 @@ Sign in with ChatGPT to register a private policy, run sandboxed synthetic trial
 ## History
 
 The initial 21 commits reconstruct a development sequence using illustrative author dates of December 14–20, 2026. The actual import occurred December 24, 2026, recorded by the committer timestamps. The dates do not establish daily work during the prior week.
+
+## Vercel report
+
+Vercel publishes the standalone dashboard from `agent-testing/reports/dashboard.html`. The report contains recorded synthetic trials, requires no sign-in and runs without API access. For fresh runs, use the [hosted workspace](https://agent-reliability-lab.melodicmorel64.chatgpt.site) or the [local runner](dashboard/LIVE.md).

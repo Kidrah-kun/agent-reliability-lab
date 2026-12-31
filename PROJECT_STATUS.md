@@ -2,7 +2,7 @@
 
 **Last checked 2026-12-25 · Hosted + worker 0.9.0 · Offline SDK 0.8.0 · Phase 6 pilot deployed · M5 pilot-ready · Awaiting two independent teams**
 
-If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Private origin: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
+If chat history disappears, open this folder and ask Codex to read AGENTS.md and PROJECT_STATUS.md, run the baseline checks, then continue with the first unchecked engineering task. This file is the source of truth for progress. Keep it with the source code. Repository: [agent-reliability-lab](https://github.com/Kidrah-kun/agent-reliability-lab). Check git status and compare HEAD to origin/main before assuming backup.
 
 ## Product and scope
 
@@ -164,3 +164,7 @@ For each future session append date, changes, checks and measurements, remaining
 ## 2026-12-31 · Documentation review
 
 Reorganized the root README around the refund example, local evaluation and worker setup. Reviewed the status, architecture and validation notes. Documentation only. No benchmark or customer trial was run. The next milestone remains independent onboarding.
+
+### 2026-12-31 · Public report deployment
+
+Added a static Vercel build of the committed dashboard. The build copies only agent-testing/reports/dashboard.html to dist/index.html. A local HTTP preview with the deployment headers loaded the dashboard and opened Run details in Chromium with zero API calls. This is a read-only snapshot. Authenticated execution stays in the hosted pilot. No benchmark baseline changed. Next check the Vercel URL after import.

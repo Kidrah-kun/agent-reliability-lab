@@ -1,0 +1,14 @@
+{
+  "framework": null,
+  "installCommand": "node --version",
+  "buildCommand": "mkdir -p dist && cp agent-testing/reports/dashboard.html dist/index.html",
+  "outputDirectory": "dist",
+  "headers": [{
+    "source": "/(.*)",
+    "headers": [
+      {"key": "X-Content-Type-Options", "value": "nosniff"},
+      {"key": "Content-Security-Policy", "value": "connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
+      {"key": "Referrer-Policy", "value": "no-referrer"}
+    ]
+  }]
+}
