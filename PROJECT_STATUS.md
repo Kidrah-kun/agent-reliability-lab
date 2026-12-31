@@ -159,3 +159,8 @@ For each future session append date, changes, checks and measurements, remaining
 **2026-12-25 — Phase 6.** Added the public Python connector, worker credentials, authenticated outbound polling, dashboard job controls and traces, six suites, custom named writes and adapters for three frameworks. Sites version 5 deployed with 0003_workers.sql. Ran python3 worker/smoke.py, Docker-enabled sh verify.sh (46/46), npm test, npm run test:hosted and the optional three-environment hosted harness (52/52 reference controls, unsafe behavior detected, three framework booking recoveries passed). Public health, documentation, anonymous 401 responses and SHA-256-pinned pip installation verified. See [worker report](agent-testing/reports/WORKERS.md). No external team, signed-in live run or paid inference was used. Next, time a signed-in pilot on a developer-owned branch. User handles outreach. Keep B5/B6 and external M6.10 open.
 
 **Phase 6 comparison fix.** CI on 3f4d898 exposed a comparison timeout. Review could render the previous request's empty baseline after selecting a comparison. Bound evidence to both selected IDs and added a regression that waits for single-run data first. npm test and npm run test:hosted passed with the change.
+
+
+## 2026-12-31 · Documentation review
+
+Reorganized the root README around the refund example, local evaluation and worker setup. Reviewed the status, architecture and validation notes. Documentation only. No benchmark or customer trial was run. The next milestone remains independent onboarding.

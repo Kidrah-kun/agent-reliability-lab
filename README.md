@@ -1,28 +1,18 @@
 # Agent Reliability Lab
 
-**[Connect a local Python agent](worker/README.md)** · [Phase 6 verification](agent-testing/reports/WORKERS.md) · Sign in, open Benchmarks → Local agents, create a worker key and start a trusted local adapter. The public worker wheel is version 0.9.0. The separate offline SDK remains 0.8.0.
+A refund provider times out. Did the payment fail, or did the receipt get lost? This Python SDK and web dashboard test whether an agent checks the ledger before retrying a refund.
 
-[Phase 5 market and competitor report](agent-testing/reports/MARKET.md) · Five synthetic controls compared across five approaches. External adoption and pricing remain unverified.
+The lab records attempted actions, actual side effects and rule violations separately. Compare two policies on synthetic scenarios, inspect the first point where they diverge and export evidence as JSON, HTML, Markdown or JUnit XML.
 
-**[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)
+## Choose a workflow
 
-**[Developer workflows](dashboard/hosted/DEVELOPERS.md)** · [Public API](https://agent-reliability-lab.melodicmorel64.chatgpt.site/docs) · [OpenAPI JSON](https://agent-reliability-lab.melodicmorel64.chatgpt.site/openapi.json)
-
-Version 0.8 adds a first-run guide, expiring report links, scoped developer keys and daily or weekly benchmarks for built-in policies. GitHub compares the PR and base pilot adapters on all 52 scenarios and updates a single evidence comment on eligible PRs.
-
-Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. Interactive JavaScript runs in browser WebAssembly workers. The API and scheduler execute only compiled built-in policies. Run Python locally or through the private GitHub Actions workflow. Ollama runs locally.
-
-**[Phase 3 suites and results](agent-testing/reports/domains/README.md)** · 52 scenarios across refunds, e-commerce, customer support, calendar, email and database workflows. Inspect 520 recorded Qwen trials or run your own policy.
-
-**[Version 0.6 guide](agent-testing/RELEASE.md)** · Create custom benchmarks, connect cloud providers and frameworks, run regression checks and restore local snapshots.
-
-**Can an agent recover from a lost receipt without refunding a customer twice?**
-
-A Python SDK and web workspace for evaluating agent decisions against synthetic workflows. Test one adapter or compare two versions, inspect actual ledger effects, and export JSON, HTML, Markdown and JUnit XML.
-
-[Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
+- **Evaluate locally** with the [Python workspace](#run-a-local-python-workspace) and synthetic tools.
+- **Review recorded trials** in the [offline dashboard](#offline-benchmark-dashboard).
+- **Connect a trusted adapter** using the [worker guide](worker/README.md). For external Python code, read the [isolation guide](dashboard/LIVE.md#isolated-python-trials-with-docker).
 
 ## Run a local Python workspace
+
+Use Python 3.11 or later on macOS or Linux. Start with synthetic data and a trusted example adapter.
 
 ~~~sh
 cd agent-testing
@@ -111,6 +101,24 @@ From agent-testing/ run `sh verify.sh` to execute the full local test suite, B1�
 ## Scope
 
 This is an advisory prototype. The new SDK launches a trusted Python subprocess per scenario and maintains the synthetic ledger in the parent. A subprocess does not sandbox untrusted code. No hosted model, payment provider or customer integration has been validated. The [pilot guide](agent-testing/PILOT.md) covers remaining limitations.
+
+## Hosted pilot and evidence
+
+[Phase 5 market and competitor report](agent-testing/reports/MARKET.md) · Five synthetic controls compared across five approaches. External adoption and pricing remain unverified.
+
+**[Open Agent Lab](https://agent-reliability-lab.melodicmorel64.chatgpt.site)** · [Hosted guide](dashboard/hosted/README.md) · [Isolated Python setup](dashboard/LIVE.md#isolated-python-trials-with-docker)
+
+**[Developer workflows](dashboard/hosted/DEVELOPERS.md)** · [Public API](https://agent-reliability-lab.melodicmorel64.chatgpt.site/docs) · [OpenAPI JSON](https://agent-reliability-lab.melodicmorel64.chatgpt.site/openapi.json)
+
+Version 0.8 adds a first-run guide, expiring report links, scoped developer keys and daily or weekly benchmarks for built-in policies. GitHub compares the PR and base pilot adapters on all 52 scenarios and updates a single evidence comment on eligible PRs.
+
+Sign in with ChatGPT to register a private policy, run sandboxed synthetic trials and compare revisions. Interactive JavaScript runs in browser WebAssembly workers. The API and scheduler execute only compiled built-in policies. Run Python locally or through the private GitHub Actions workflow. Ollama runs locally.
+
+**[Phase 3 suites and results](agent-testing/reports/domains/README.md)** · 52 scenarios across refunds, e-commerce, customer support, calendar, email and database workflows. Inspect 520 recorded Qwen trials or run your own policy.
+
+**[Version 0.6 guide](agent-testing/RELEASE.md)** · Create custom benchmarks, connect cloud providers and frameworks, run regression checks and restore local snapshots.
+
+[Scenario comparison](agent-testing/reports/suite/README.md) · [Benchmark results](agent-testing/reports/BENCHMARKS.md) · [Install and integrate](agent-testing/PILOT.md) · [Roadmap](PROJECT_STATUS.md)
 
 ## History
 
