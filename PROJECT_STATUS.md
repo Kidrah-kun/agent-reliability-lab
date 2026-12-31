@@ -172,3 +172,5 @@ Added a static Vercel build of the committed dashboard. The build copies only ag
 ### Hosted workspace and report routing
 
 The signed-in reference run returned 12/12 after reload. A 450 ms interval could invalidate outstanding responses on slow connections. Changed the dashboard to schedule polling after the previous response. The hosted site build and node hosted/test.mjs passed, including tenant isolation, action replay and cancellation. Deployed the Worker using the existing Sites identity and database. Route the Vercel root to the live workspace and retain the anonymous archive at /report. Next verify automatic progress on a signed-in comparison. No change to independent onboarding evidence.
+
+**Production verification.** The signed-in reference passed 12/12. The faulty baseline passed 1/12 and a repeat completed without a page refresh. Comparing the repeated baseline with the reference showed 11 regressions, including the duplicate refund after commit. The main Vercel link redirected to the authenticated service and /report returned HTTP 200. These are owner-run synthetic checks only. No independent participation or commercial validation is implied.
