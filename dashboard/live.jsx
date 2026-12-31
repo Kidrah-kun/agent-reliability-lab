@@ -341,12 +341,22 @@ export function Workspace({ ui }) {
   }
   const active = index?.runs.find((r) => r.state === "running");
   useEffect(() => {
-    const poll = () =>
-      refresh().catch(() => warn("Connection lost. Reload the dashboard."));
+    // A slow response must finish before the next poll advances the revision.
+    let stopped = false;
+    let timer;
+    async function poll() {
+      try {
+        await refresh();
+      } catch {
+        if (!stopped) warn("Connection lost. Reload the dashboard.");
+      } finally {
+        if (!stopped) timer = setTimeout(poll, active ? 700 : 4000);
+      }
+    }
     poll();
-    const timer = setInterval(poll, active ? 450 : 4000);
     return () => {
-      clearInterval(timer);
+      stopped = true;
+      clearTimeout(timer);
       revision.current++;
     };
   }, [active?.id]);

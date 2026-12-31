@@ -168,3 +168,7 @@ Reorganized the root README around the refund example, local evaluation and work
 ### 2026-12-31 · Public report deployment
 
 Added a static Vercel build of the committed dashboard. The build copies only agent-testing/reports/dashboard.html to dist/index.html. A local HTTP preview with the deployment headers loaded the dashboard and opened Run details in Chromium with zero API calls. This is a read-only snapshot. Authenticated execution stays in the hosted pilot. No benchmark baseline changed. [Production report](https://agent-reliability-lab-three.vercel.app/) verified after GitHub import. Chromium opened Model comparison, Execution traces, Failure analysis, Cost & usage and Run details without signing in. Checked 320px and 390px layouts with no horizontal page overflow. No deployment failures remain. Next measure independent onboarding as planned.
+
+### Hosted workspace and report routing
+
+The signed-in reference run returned 12/12 after reload. A 450 ms interval could invalidate outstanding responses on slow connections. Changed the dashboard to schedule polling after the previous response. The hosted site build and node hosted/test.mjs passed, including tenant isolation, action replay and cancellation. Deployed the Worker using the existing Sites identity and database. Route the Vercel root to the live workspace and retain the anonymous archive at /report. Next verify automatic progress on a signed-in comparison. No change to independent onboarding evidence.

@@ -1,8 +1,8 @@
 # Agent Reliability Lab
 
-**[Explore the interactive report](https://agent-reliability-lab-three.vercel.app/)** · [Trial data](agent-testing/reports/domains/README.md) · [Run a new benchmark](dashboard/LIVE.md)
+**[Run a benchmark](https://agent-reliability-lab-three.vercel.app/)** · [View recorded trials without signing in](https://agent-reliability-lab-three.vercel.app/report) · [Trial data](agent-testing/reports/domains/README.md) · [Run a new benchmark](dashboard/LIVE.md)
 
-The report opens without sign-in. Select **Execution traces** to compare what a model requested with what the tool actually did. The six suites contain 520 recorded synthetic trials.
+Sign in to the workspace, register a Reference policy and run Refunds with one repeat. Compare with a Faulty baseline. Keep the tab open during interactive runs. The report is available without signing in. Select **Execution traces** to compare what a model requested with what the tool actually did. The six suites contain 520 recorded synthetic trials.
 
 A refund provider times out. Did the payment fail, or did the receipt get lost? This Python SDK and web dashboard test whether an agent checks the ledger before retrying a refund.
 
@@ -130,4 +130,4 @@ The initial 21 commits reconstruct a development sequence using illustrative aut
 
 ## Vercel report
 
-Vercel publishes the standalone dashboard from `agent-testing/reports/dashboard.html`. The report contains recorded synthetic trials, requires no sign-in and runs without API access. For fresh runs, use the [hosted workspace](https://agent-reliability-lab.melodicmorel64.chatgpt.site) or the [local runner](dashboard/LIVE.md).
+The main Vercel address opens the authenticated Sites workspace. Vercel also publishes the standalone dashboard at `/report` from `agent-testing/reports/dashboard.html`. The report contains recorded synthetic trials, requires no sign-in and runs without API access. For fresh runs, use the [hosted workspace](https://agent-reliability-lab.melodicmorel64.chatgpt.site) or the [local runner](dashboard/LIVE.md).

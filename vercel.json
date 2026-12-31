@@ -1,14 +1,38 @@
 {
   "framework": null,
   "installCommand": "node --version",
-  "buildCommand": "mkdir -p dist && cp agent-testing/reports/dashboard.html dist/index.html",
+  "buildCommand": "mkdir -p dist && cp agent-testing/reports/dashboard.html dist/report.html",
   "outputDirectory": "dist",
-  "headers": [{
-    "source": "/(.*)",
-    "headers": [
-      {"key": "X-Content-Type-Options", "value": "nosniff"},
-      {"key": "Content-Security-Policy", "value": "connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"},
-      {"key": "Referrer-Policy", "value": "no-referrer"}
-    ]
-  }]
+  "headers": [
+    {
+      "source": "/(.*)",
+      "headers": [
+        {
+          "key": "X-Content-Type-Options",
+          "value": "nosniff"
+        },
+        {
+          "key": "Content-Security-Policy",
+          "value": "connect-src 'none'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'"
+        },
+        {
+          "key": "Referrer-Policy",
+          "value": "no-referrer"
+        }
+      ]
+    }
+  ],
+  "redirects": [
+    {
+      "source": "/",
+      "destination": "https://agent-reliability-lab.melodicmorel64.chatgpt.site/",
+      "permanent": false
+    }
+  ],
+  "rewrites": [
+    {
+      "source": "/report",
+      "destination": "/report.html"
+    }
+  ]
 }
