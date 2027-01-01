@@ -174,3 +174,7 @@ Added a static Vercel build of the committed dashboard. The build copies only ag
 The signed-in reference run returned 12/12 after reload. A 450 ms interval could invalidate outstanding responses on slow connections. Changed the dashboard to schedule polling after the previous response. The hosted site build and node hosted/test.mjs passed, including tenant isolation, action replay and cancellation. Deployed the Worker using the existing Sites identity and database. Route the Vercel root to the live workspace and retain the anonymous archive at /report. Next verify automatic progress on a signed-in comparison. No change to independent onboarding evidence.
 
 **Production verification.** The signed-in reference passed 12/12. The faulty baseline passed 1/12 and a repeat completed without a page refresh. Comparing the repeated baseline with the reference showed 11 regressions, including the duplicate refund after commit. The main Vercel link redirected to the authenticated service and /report returned HTTP 200. These are owner-run synthetic checks only. No independent participation or commercial validation is implied.
+
+### Model comparison and reproducible report
+
+Added /insights and a study of the six committed suites. The offline generator checks 520 trials. Python discovery ran 46 tests with one skipped. The hosted integration checks passed across 52 scenarios including replay and tenant separation. Built and installed the 0.8.0 wheel in a fresh environment. Next verify deployed filters and collect independent onboarding evidence.

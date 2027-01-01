@@ -1,4 +1,16 @@
+![Project banner](docs/showcase/banner.svg)
+
 # Agent Reliability Lab
+
+[Model leaderboard](https://agent-reliability-lab-three.vercel.app/insights) · [What failed across 520 trials](docs/showcase/study.md)
+
+[Architecture and decisions](docs/showcase/engineering.md) · [View traces](https://agent-reliability-lab-three.vercel.app/report)
+
+<details><summary>Watch the walkthrough</summary>
+
+![Walkthrough](docs/showcase/tour.gif)
+
+</details>
 
 **[Run a benchmark](https://agent-reliability-lab-three.vercel.app/)** · [View recorded trials without signing in](https://agent-reliability-lab-three.vercel.app/report) · [Trial data](agent-testing/reports/domains/README.md) · [Run a new benchmark](dashboard/LIVE.md)
 

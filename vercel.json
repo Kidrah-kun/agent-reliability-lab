@@ -1,7 +1,7 @@
 {
   "framework": null,
   "installCommand": "node --version",
-  "buildCommand": "mkdir -p dist && cp agent-testing/reports/dashboard.html dist/report.html",
+  "buildCommand": "mkdir -p dist && cp agent-testing/reports/dashboard.html dist/report.html && cp docs/showcase/insights.html dist/insights.html",
   "outputDirectory": "dist",
   "headers": [
     {
@@ -33,6 +33,10 @@
     {
       "source": "/report",
       "destination": "/report.html"
+    },
+    {
+      "source": "/insights",
+      "destination": "/insights.html"
     }
   ]
 }

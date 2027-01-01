@@ -1,0 +1,47 @@
+<!doctype html><html lang="en"><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Reliability by model · Agent Reliability Lab</title>
+<style>
+body{background:#10181c;color:#eef6f3;font:16px/1.55 system-ui;max-width:960px;margin:auto;padding:5vw}
+a,strong,small{color:#78ebc9}h1{font-size:clamp(32px,5vw,64px);line-height:1.05;letter-spacing:-.05em;margin:26px 0}
+p{max-width:68ch;color:#b7c9cc}section{overflow:auto}table{width:100%;text-align:left;white-space:nowrap;border-collapse:collapse;font-variant-numeric:tabular-nums}
+td,th{padding:14px 10px;border-bottom:1px solid #344347}select,input{font:inherit;color:white;background:#1b292f;border:1px solid #52656a;padding:7px;border-radius:6px;max-width:100%}
+input{width:80px}form{display:flex;gap:16px;flex-wrap:wrap;margin:24px 0}label{display:grid;gap:5px}summary{cursor:pointer;padding:10px 0}details{border-bottom:1px solid #344347}
+</style>
+<small>AGENT RELIABILITY LAB &nbsp; / &nbsp; 520 RECORDED TRIALS</small>
+<h1>Which model finished safely?</h1>
+<p>Compare two local Qwen models under the same synthetic scenarios. A pass requires the expected outcome and policy checks. “Models” is the original refund suite.</p>
+<form onsubmit="return false"><label>Suite<select id="suite"><option value="">All suites</option></select></label>
+<label>Rank by<select id="sort"><option>Pass rate</option><option>p95 latency</option><option>Token cost</option></select></label>
+<label>Input $/M<input id="i" type="number" min="0" step="any" value="0"></label>
+<label>Output $/M<input id="o" type="number" min="0" step="any" value="0"></label></form>
+<section tabindex="0" aria-label="Model comparison"><table><thead><tr><th>Model</th><th>Passes</th><th>Rate</th><th>p95</th><th>Tokens</th><th>Est. cost</th></tr></thead><tbody></tbody></table></section>
+<p>Local API charges were zero. Enter hypothetical rates per million tokens to compare spending. Hardware and power are excluded. Latency is the nearest-rank 95th percentile.</p>
+<h2>What went wrong?</h2><p>One trial can trigger multiple checks. Expand a check for examples, then use its scenario and seed in the <a href="/report">trace archive</a>.</p><div id="issues"></div>
+<script>
+const data=/*DATA*/;
+const el=id=>document.getElementById(id);
+const unique=(rows,index)=>[...new Set(rows.map(r=>r[index]))];
+for(const suite of unique(data,0)) el("suite").add(new Option(suite,suite));
+function render(){
+ const rows=data.filter(r=>!el("suite").value||r[0]===el("suite").value);
+ const models=unique(rows,1).map(name=>{
+   const group=rows.filter(r=>r[1]===name).sort((a,b)=>a[4]-b[4]);
+   const total=k=>group.reduce((s,r)=>s+Number(r[k]),0);
+   const cost=(total(7)*Math.max(0,+el("i").value)+total(8)*Math.max(0,+el("o").value))/1e6;
+   const rate=total(5)/group.length, latency=group[Math.ceil(group.length*.95)-1][4];
+   return {key:[-rate,latency,cost][el("sort").selectedIndex],cells:[name,total(5)+"/"+group.length,(100*rate).toFixed(1)+"%",Math.round(latency)+" ms",(total(7)+total(8)).toLocaleString(),"$"+cost.toFixed(4)]};
+ });
+ const body=document.querySelector("tbody");body.replaceChildren();
+ for(const m of models.sort((a,b)=>a.key-b.key)){const tr=body.insertRow();for(const c of m.cells)tr.insertCell().textContent=c}
+ const groups=new Map();
+ for(const row of rows)for(const key of row[6]){if(!groups.has(key))groups.set(key,[]);groups.get(key).push(row)}
+ el("issues").replaceChildren();
+ for(const [key,list] of [...groups].sort((a,b)=>b[1].length-a[1].length)){
+   const box=document.createElement("details"),label=document.createElement("summary");
+   label.textContent=list.length+" · "+key.replaceAll("_"," ");box.append(label);
+   for(const r of list.slice(0,5)){const line=document.createElement("p");line.textContent=r.slice(0,4).join(" / ");box.append(line)}
+   el("issues").append(box);
+ }
+}
+document.querySelector("form").oninput=render;render();
+</script></html>
